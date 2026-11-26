@@ -166,7 +166,7 @@ final class HunspellSpellingBridge implements AutoCloseable {
     /** Есть ли слово во встроенном списке современных слов. */
     @JavascriptInterface
     public boolean isBundledWord(String raw) {
-        String word = raw == null ? "" : raw.trim().toLocaleLowerCase();
+        String word = raw == null ? "" : raw.trim().toLowerCase(java.util.Locale.ROOT);
         if (word.isEmpty()) return false;
         for (String item : bundledExtraWords()) {
             if (item.equalsIgnoreCase(word)) return true;

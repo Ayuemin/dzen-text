@@ -140,7 +140,7 @@ function scoreFragments(items, predictions, bucket) {
       if (!policyChecked(word)) { bucket.skippedPolicy++; continue; }
       bucket.errors++;
       const p = predictionFor(predictions, word);
-      if (hyphenPartMisspelled(predictions, word)) {
+      if ((p && p.misspelled) || hyphenPartMisspelled(predictions, word)) {
         bucket.tp++;
         const replacements = (error.replacements || []).map(r => String(r).toLocaleLowerCase('ru-RU'));
         const top3 = (p.suggestions || []).slice(0, 3).map(s => String(s).toLocaleLowerCase('ru-RU'));
