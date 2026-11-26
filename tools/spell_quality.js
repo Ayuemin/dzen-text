@@ -111,7 +111,7 @@ function scoreMinimal(items, predictions, bucket) {
     bucket.checked += words.length;
     const flagged = words.filter(w => {
       const p = predictionFor(predictions, w);
-      return p && p.misspelled;
+      return (p && p.misspelled) || hyphenPartMisspelled(predictions, w);
     });
     if (item.expected === 'error') {
       bucket.errors++;
@@ -119,9 +119,17 @@ function scoreMinimal(items, predictions, bucket) {
         bucket.tp++;
         const replacements = (item.replacements || []).map(r => String(r).toLocaleLowerCase('ru-RU'));
         const top3 = flagged
-          .map(w => predictionFor(predictions, w))
-          .filter(Boolean)
-          .flatMap(p => (p.suggestions || []).slice(0, 3))
+          .flatMap(w => {
+            const whole = predictionFor(predictions, w);
+            const list = (whole && whole.suggestions) || [];
+            const parts = String(w).includes('-')
+              ? String(w).split('-').flatMap(part => {
+                  const p = predictionFor(predictions, part);
+                  return (p && p.suggestions) || [];
+                })
+              : [];
+            return list.concat(parts).slice(0, 3);
+          })
           .map(s => String(s).toLocaleLowerCase('ru-RU'));
         if (replacements.length && top3.some(s => replacements.includes(s))) bucket.top3++;
       } else {
