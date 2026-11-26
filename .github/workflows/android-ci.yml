@@ -162,7 +162,7 @@ jobs:
         run: python3 tools/spell_predict.py --hunspell build/hunspell-cli --dict app/src/main/assets/hunspell --words build/corpus-words.json --out build/spell-predictions.json --extra app/src/main/assets/hunspell/extra-words.txt
 
       - name: Score spelling quality
-        run: node tools/spell_quality.js --predictions build/spell-predictions.json --report build/spell-quality.json
+        run: node tools/spell_quality.js --predictions build/spell-predictions.json --extra app/src/main/assets/hunspell/extra-words.txt --report build/spell-quality.json
 
       - name: Analysis benchmark (informational)
         run: node tools/bench_analysis.js --json build/bench.json

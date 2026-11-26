@@ -150,11 +150,21 @@ function spellTokensFor(src) {
 function spellUniqueWords(tokens) {
   const seen = new Set();
   const out = [];
+  const push = value => {
+    const word = String(value);
+    if (!word || seen.has(word)) return;
+    seen.add(word);
+    out.push(word);
+  };
   for (const token of tokens) {
-    const key = String(token.text);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    out.push(key);
+    push(token.text);
+    // Дефисное слово Hunspell часто принимает целиком, даже если часть написана
+    // с ошибкой. Части отправляем отдельно и сверяем их сами.
+    if (/-/.test(token.text)) {
+      for (const part of String(token.text).split('-')) {
+        if (part.length > 1) push(part);
+      }
+    }
   }
   return out;
 }
@@ -300,6 +310,57 @@ function spellHandleBatch(requestId, payload) {
     issues.push(spellCreateIssue(token, entry, request.snapshot));
     shown++;
   }
+  // Дефисные слова: если часть написана с ошибкой, показываем рекомендацию для
+  // всего слова. Целиком такие слова Hunspell нередко принимает.
+  for (const token of request.tokens) {
+    if (!/-/.test(token.text)) continue;
+    if (misspelled.has(String(token.text))) continue;
+    if (typeof window.AndroidSpelling.isBundledWord === 'function') {
+      let bundled = false;
+      try { bundled = !!window.AndroidSpelling.isBundledWord(token.text); } catch (e) { bundled = false; }
+      if (bundled) continue;
+    }
+    const parts = String(token.text).split('-');
+    let brokenPart = '';
+    let replacement = '';
+    for (const part of parts) {
+      if (part.length <= 1) continue;
+      const entry = misspelled.get(part);
+      if (!entry) continue;
+      brokenPart = part;
+      replacement = Array.isArray(entry.suggestions) && entry.suggestions.length ? String(entry.suggestions[0]) : '';
+      break;
+    }
+    if (!brokenPart) continue;
+    if (spellSkipped.has(spellOccurrenceKey(request.snapshot, token.start, token.end, token.text))) continue;
+    if (shown >= SPELL_MAX_VISIBLE) { hidden++; continue; }
+    const fixed = replacement ? String(token.text).replace(brokenPart, replacement) : '';
+    issues.push({
+      type: 'spelling',
+      category: 'spelling',
+      kind: 'recommendation',
+      severity: 'info',
+      confidence: 0.8,
+      ruleId: 'spelling.hyphenated-part',
+      title: 'Проверьте часть слова: «' + brokenPart + '» в «' + token.text + '»',
+      detail: fixed ? 'Возможное написание: «' + fixed + '».' : 'Часть «' + brokenPart + '» не найдена в словаре.',
+      start: token.start,
+      end: token.end,
+      fragment: String(token.text),
+      word: String(token.text),
+      expected: String(token.text),
+      suggestions: fixed ? [fixed] : [],
+      fixes: fixed ? [{ label: fixed, replacement: fixed }] : [],
+      documentId: String(request.snapshot.documentId || ''),
+      revision: String(request.snapshot.revision || ''),
+      textHash: String(request.snapshot.textHash || ''),
+      settingsVersion: String(request.snapshot.settingsVersion || ''),
+      rulesVersion: String(request.snapshot.rulesVersion || ''),
+      moduleVersion: SPELL_MODULE_VERSION,
+    });
+    shown++;
+  }
+
   // Строгий режим: слова, которые словарь принял, но в словаре есть форма с «ё».
   if (spellYoMode() === 'strict') {
     for (const token of request.tokens) {

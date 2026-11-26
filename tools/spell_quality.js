@@ -27,6 +27,14 @@ const reportPath = arg('report', '');
 
 const THRESHOLDS = { precision: 0.95, recall: 0.90, top3: 0.85 };
 
+// Встроенный список слов приложение добавляет к словарю в рантайме.
+const extraPath = arg('extra', '');
+const extraWords = new Set(
+  extraPath && fs.existsSync(extraPath)
+    ? fs.readFileSync(extraPath, 'utf8').split('\n').map(l => l.trim().toLowerCase()).filter(l => l && !l.startsWith('#'))
+    : []
+);
+
 // Та же политика, что в приложении: числа, латиница, смешение алфавитов,
 // однобуквенные слова и короткие аббревиатуры в русский словарь не уходят.
 function policyChecked(word) {
@@ -63,6 +71,19 @@ function isHoldout(id) {
 
 function loadJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf8'));
+}
+
+// Дефисное слово Hunspell часто принимает целиком; часть проверяем отдельно.
+function hyphenPartMisspelled(predictions, word) {
+  if (!String(word).includes('-')) return false;
+  if (extraWords.has(String(word).toLowerCase())) return false;
+  const whole = predictionFor(predictions, word);
+  if (whole && whole.misspelled) return true;
+  return String(word).split('-').some(part => {
+    if (part.length <= 1) return false;
+    const p = predictionFor(predictions, part);
+    return !!(p && p.misspelled);
+  });
 }
 
 function predictionFor(predictions, word) {
@@ -119,7 +140,7 @@ function scoreFragments(items, predictions, bucket) {
       if (!policyChecked(word)) { bucket.skippedPolicy++; continue; }
       bucket.errors++;
       const p = predictionFor(predictions, word);
-      if (p && p.misspelled) {
+      if (hyphenPartMisspelled(predictions, word)) {
         bucket.tp++;
         const replacements = (error.replacements || []).map(r => String(r).toLocaleLowerCase('ru-RU'));
         const top3 = (p.suggestions || []).slice(0, 3).map(s => String(s).toLocaleLowerCase('ru-RU'));

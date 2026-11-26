@@ -340,6 +340,20 @@ async function main() {
     app.stop();
   });
 
+  await check('SPELL-13', 'ошибка в части дефисного слова не теряется', async () => {
+    const { app, spelling } = bootSpell('Пришёл кто-нибуть из редакции.');
+    analyze(app);
+    const batch = lastBatch(spelling);
+    assert(batch.words.includes('нибуть'), 'часть дефисного слова не отправлена в словарь: ' + JSON.stringify(batch.words));
+    deliverBatch(app, spelling, [{ word: 'нибуть', suggestions: ['нибудь'] }]);
+    const issues = spellingIssues(app).filter(i => i.ruleId === 'spelling.hyphenated-part');
+    eq(issues.length, 1, 'замечание по части слова создано');
+    eq(issues[0].fragment, 'кто-нибуть', 'замечание относится ко всему слову');
+    eq(issues[0].kind, 'recommendation', 'это рекомендация, а не приговор');
+    eq(issues[0].suggestions[0], 'кто-нибудь', 'предложено исправленное слово');
+    app.stop();
+  });
+
   await check('SPELL-12', 'встроенный список слов корректен и не дублируется', async () => {
     const fs = require('fs');
     const path = require('path');
