@@ -24,6 +24,17 @@
     <button class="navFloat" type="button" onclick="openSideDrawer()" aria-label="Открыть панель" title="Панель">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg>
     </button>
+    <button class="saveStatus" id="saveStatus" type="button" onclick="retryArticleAction()" aria-live="polite" aria-label="Статус сохранения">Сохранено</button>
+    <button class="saveFallback" id="saveFallback" type="button" onclick="saveCurrentArticleToFile()" hidden>Сохранить копию в файл</button>
+  </div>
+  <div id="storageError" class="storageError" role="alert" aria-live="assertive">
+    <div class="storageErrorTitle" id="storageErrorTitle">Не удалось прочитать статью</div>
+    <div class="storageErrorText" id="storageErrorText"></div>
+    <div class="storageErrorActions">
+      <button type="button" class="nativeBtn" id="storageErrorRetry" onclick="retryArticleLoad()">Повторить</button>
+      <button type="button" class="nativeBtn" id="storageErrorVersion" onclick="openVersionAsCopy()" hidden>Открыть версию как копию</button>
+      <button type="button" class="nativeBtn" onclick="saveCurrentArticleToFile()">Сохранить копию в файл</button>
+    </div>
   </div>
   <main class="main">
     <section class="pane active" id="editPane"><div class="editorWrap">
@@ -80,12 +91,13 @@
   </footer>
 </div>
 
-<div class="sideDrawerBackdrop" id="sideBackdrop" onclick="sideBackdropClick(event)">
+<div class="sideBackdrop" id="sideBackdrop" onclick="sideBackdropClick(event)">
   <aside class="sideDrawer" id="sideDrawer" aria-label="Панель приложения">
     <div class="drawerHead">
       <div class="drawerCurrentInfo">
         <div class="drawerCurrentTitle" id="drawerCurrentTitle">Новая статья</div>
-        <div class="drawerCurrentMeta" id="drawerCurrentMeta">0 слов · сохранено локально</div>
+        <div class="drawerCurrentMeta" id="drawerCurrentMeta">0 слов · Сохранено</div>
+        <div class="drawerCurrentMeta analysisState" id="analysisStateText">Проверка: не проверено</div>
       </div>
       <button class="drawerClose" type="button" onclick="closeSideDrawer()" aria-label="Закрыть панель">×</button>
     </div>
@@ -235,8 +247,8 @@
         <div class="switchRow" style="margin-top:13px"><span>Одинаковые начала предложений и абзацев</span><input id="openingCheck" class="switch" type="checkbox" onchange="applySettings()"></div>
         <div class="switchRow" style="margin-top:13px"><span>Структура H1–H3</span><input id="headingStructureCheck" class="switch" type="checkbox" onchange="applySettings()"></div>
         <div class="switchRow" style="margin-top:13px"><span>Ошибки Markdown</span><input id="markdownCheck" class="switch" type="checkbox" onchange="applySettings()"></div>
-        <div class="switchRow" style="margin-top:13px"><span>Типографические сигналы</span><input id="aiStyleCheck" class="switch" type="checkbox" onchange="applySettings()"></div>
-        <div class="smallNote">Локальная механическая проверка типографических признаков. Она не определяет авторство текста и не оценивает смысл.</div>
+        <div class="switchRow" style="margin-top:13px"><span>Типографика</span><input id="aiStyleCheck" class="switch" type="checkbox" onchange="applySettings()"></div>
+        <div class="smallNote">Локальная механическая проверка типографических признаков. Она не определяет авторство текста и не оценивает смысл. Настройка сохраняется под прежним ключом.</div>
       </div>
     </details>
 
@@ -319,8 +331,10 @@
 </div></div>
 <div id="highlightHint" class="highlightHint">Фрагмент выделен</div>
 <div id="toast" class="toast"></div><div id="copyStage" class="copyStage" aria-hidden="true"></div>
+<script src="js/00-dzen-rules.js"></script>
 <script src="js/01-core.js"></script>
 <script src="js/02-text-tools.js"></script>
+<script src="js/03-text-model.js"></script>
 <script src="js/03-analysis-core.js"></script>
 <script src="js/04-dzen-analysis.js"></script>
 <script src="js/05-analysis-state.js"></script>

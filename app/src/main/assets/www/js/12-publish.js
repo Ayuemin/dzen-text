@@ -88,7 +88,7 @@ function publishPreflight(markdown) {
 
   const plainWords = plain.trim() ? plain.trim().split(/\s+/).filter(Boolean).length : 0;
   if (html && plainWords < 30) {
-    warnings.push('Текст очень короткий (' + plainWords + ' слов). Короткие статьи плохо ранжируются.');
+    warnings.push('В теле ' + plainWords + ' слов. Проверьте, что перенос в Дзен полный: заголовок и все абзацы на месте.');
   }
 
   // Markup with no Dzen control. The text survives sanitisation, so these are

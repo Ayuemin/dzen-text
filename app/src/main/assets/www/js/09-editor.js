@@ -69,9 +69,13 @@ let previewDirty=true;
 
 function fastWordCount(src){
   let count=0,inWord=false;
+  const wordCode=c=>(c>=48&&c<=57)||(c>=65&&c<=90)||(c>=97&&c<=122)||(c>=0x0410&&c<=0x044F)||c===0x0401||c===0x0451;
   for(let i=0;i<src.length;i++){
     const c=src.charCodeAt(i);
-    const word=(c>=48&&c<=57)||(c>=65&&c<=90)||(c>=97&&c<=122)||(c>=0x0410&&c<=0x044F)||c===0x0401||c===0x0451;
+    let word=wordCode(c);
+    // Дефис и апостроф внутри слова не разделяют слово — иначе счётчик в
+    // панели и анализ считали бы «какой-то» по-разному.
+    if(!word&&inWord&&(c===45||c===0x2019||c===39)&&wordCode(src.charCodeAt(i+1)))word=true;
     if(word){
       if(!inWord){count++;inWord=true}
     }else{
@@ -89,6 +93,8 @@ function updateStatsFast(){
   document.getElementById('words').textContent=words.toLocaleString('ru-RU');
   const mins=words/Math.max(1,settings.wpm);
   document.getElementById('readTime').textContent=words===0?'0 мин':mins<1?'меньше 1 мин':Math.max(1,Math.ceil(mins))+' мин';
+  // Панель показывает то же число слов и тот же статус, что и подвал редактора.
+  if(typeof updateCurrentArticleUi==='function')updateCurrentArticleUi();
 }
 
 function scheduleStatsUpdate(immediate=false){

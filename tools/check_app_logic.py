@@ -98,8 +98,15 @@ if "function scheduleArticleSave()" not in articles_js or "articleDirty=true" no
     errors.append("native article autosave dirty-state scheduler is missing")
 if "function resetArticleAutosaveState()" not in articles_js:
     errors.append("article switches must cancel stale autosave state")
-if "legacyNeedsRetry" not in articles_js or "if(migrated)" not in articles_js:
-    errors.append("legacy draft must remain until native article migration succeeds")
+if "function migrateLegacyDraft()" not in articles_js:
+    errors.append("legacy dzenDraft migration is missing")
+else:
+    migration = articles_js[articles_js.find("function migrateLegacyDraft()"):]
+    migration = migration[:migration.find("\n}\n") if "\n}\n" in migration else 1600]
+    if "result.status==='ok'" not in migration or "removeItem('dzenDraft')" not in migration:
+        errors.append("legacy draft must remain until native article migration succeeds")
+    if migration.find("removeItem('dzenDraft')") < migration.find("result.status==='ok'"):
+        errors.append("legacy draft is deleted before the native write is confirmed")
 if "if(!text.trim())return true;" in articles_js:
     errors.append("empty article edits must be persisted before switching articles")
 

@@ -1,17 +1,38 @@
 const IDEAS_KEY='dzenQuickIdeasV1';
 let sideTouch=null;
 
+let drawerReturnFocus=null;
+
 function openSideDrawer(){
+  const opener=document.activeElement&&document.activeElement!==document.body?document.activeElement:null;
   if(document.activeElement===editor)editor.blur();
+  drawerReturnFocus=opener||document.querySelector('.navFloat');
   if(typeof persistCurrentArticleNow==='function')persistCurrentArticleNow();
   if(typeof renderSavedArticles==='function')renderSavedArticles();
   if(typeof updateCurrentArticleUi==='function')updateCurrentArticleUi();
   if(typeof updateDrawerSpeakLabel==='function')updateDrawerSpeakLabel();
-  document.getElementById('sideBackdrop').classList.add('open');
+  const backdrop=document.getElementById('sideBackdrop');
+  if(!backdrop)return;
+  backdrop.classList.add('open');
+  document.body.classList.add('drawer-open');
+  // Фон не должен ни прокручиваться, ни принимать фокус, пока открыта панель.
+  const app=document.querySelector('.app');
+  if(app){app.setAttribute('inert','');app.setAttribute('aria-hidden','true')}
+  const panel=document.getElementById('sideDrawer');
+  const first=panel&&panel.querySelector('button');
+  if(first&&typeof first.focus==='function')first.focus();
 }
 
 function closeSideDrawer(){
-  document.getElementById('sideBackdrop').classList.remove('open');
+  const backdrop=document.getElementById('sideBackdrop');
+  const wasOpen=!!(backdrop&&backdrop.classList.contains('open'));
+  if(backdrop)backdrop.classList.remove('open');
+  document.body.classList.remove('drawer-open');
+  const app=document.querySelector('.app');
+  if(app){app.removeAttribute('inert');app.removeAttribute('aria-hidden')}
+  const target=drawerReturnFocus;
+  drawerReturnFocus=null;
+  if(wasOpen&&target&&typeof target.focus==='function')target.focus();
 }
 
 function sideBackdropClick(event){
@@ -111,23 +132,23 @@ async function ideaAsText(id){
 
   if(documentsAvailable()){
     const previousId=activeArticleId;
-    let newId='';
-    try{newId=String(AndroidDocuments.createArticle()||'')}catch(e){newId=''}
-    if(!newId){
+    const previousRevision=activeArticleRevision;
+    const created=bridgeJson(AndroidDocuments.createArticle(),{});
+    if(created.status!=='ok'||!created.documentId){
       toast('Не удалось создать статью из идеи');
       return;
     }
-
-    let saved=false;
-    try{saved=!!AndroidDocuments.saveArticle(newId,idea.text||'')}catch(e){saved=false}
-    if(!saved){
-      try{AndroidDocuments.deleteArticle(newId)}catch(e){}
+    const saved=bridgeJson(AndroidDocuments.saveArticle(created.documentId,String(created.revision||''),idea.text||''),{status:'write_error'});
+    if(saved.status!=='ok'){
+      try{AndroidDocuments.deleteArticle(created.documentId)}catch(e){}
       try{if(previousId)AndroidDocuments.setActiveArticle(previousId)}catch(e){}
       activeArticleId=previousId;
+      activeArticleRevision=previousRevision;
       toast('Не удалось сохранить статью из идеи');
       return;
     }
-    activeArticleId=newId;
+    activeArticleId=created.documentId;
+    activeArticleRevision=String(saved.revision||'');
   }else{
     activeArticleId='local_'+Date.now();
   }

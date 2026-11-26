@@ -7,11 +7,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedInputStream;
-import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -19,78 +17,109 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Хранилище статей и версий для WebView-моста.
+ *
+ * Чтение и запись статьи отдают JSON-контракт с явными исходами
+ * (ok / not_found / read_error / conflict / missing / write_error). Пустая
+ * строка больше не означает «и файла нет, и прочитать не удалось»: мост не
+ * может принять ошибку за пустой документ и перезаписать его.
+ */
 public final class DocumentStore {
     private static final long VERSION_LIMIT_BYTES = 100L * 1024L * 1024L;
     private static final String PREFS = "dzen_documents";
     private static final String ACTIVE_KEY = "active_article_id";
 
-    private final File articlesDir;
+    private final File root;
     private final File versionsDir;
     private final SharedPreferences prefs;
+    private final ArticleStore articles;
 
     public DocumentStore(Context context) {
-        File root = new File(context.getFilesDir(), "documents");
-        articlesDir = new File(root, "articles");
+        root = new File(context.getFilesDir(), "documents");
         versionsDir = new File(root, "versions");
-        articlesDir.mkdirs();
         versionsDir.mkdirs();
-        recoverAtomicFiles(root);
+        ArticleStore.recoverAtomicFiles(root);
+        articles = new ArticleStore(root);
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    public synchronized String ensureActiveArticle() {
+    // ------------------------------------------------------------ статьи ----
+
+    /** Состояние активной статьи без чтения текста. */
+    public synchronized String activeArticleState() {
         String id = safeId(prefs.getString(ACTIVE_KEY, ""));
-        if (!id.isEmpty() && articleFile(id).exists()) return id;
-        return createArticle();
+        if (id.isEmpty()) return stateJson("none", "", "");
+        if (!articles.fileFor(id).exists()) return stateJson("not_found", id, "");
+        return stateJson("ok", id, "");
     }
 
     public synchronized String createArticle() {
-        cleanupTransientEmptyActiveArticle();
-        String id = "a_" + System.currentTimeMillis() + "_" + UUID.randomUUID().toString().substring(0, 8);
-        try {
-            writeUtf8(articleFile(id), "");
-            prefs.edit().putString(ACTIVE_KEY, id).apply();
-            return id;
-        } catch (Exception e) {
-            return "";
-        }
+        ArticleStore.CreateResult created = articles.create();
+        if (!ArticleStore.OK.equals(created.status)) return stateJson("error", "", "write");
+        prefs.edit().putString(ACTIVE_KEY, created.id).apply();
+        ArticleStore.ReadResult fresh = articles.read(created.id);
+        if (!ArticleStore.OK.equals(fresh.status)) return stateJson("error", created.id, "read_after_create");
+        return articleJson("ok", created.id, fresh.revision, "", "");
     }
 
-    public synchronized String activeArticleId() {
-        return ensureActiveArticle();
-    }
-
-    public synchronized boolean setActiveArticle(String rawId) {
+    public synchronized String setActiveArticle(String rawId) {
         String id = safeId(rawId);
-        if (id.isEmpty() || !articleFile(id).exists()) return false;
-        cleanupTransientEmptyActiveArticle();
+        if (id.isEmpty() || !articles.fileFor(id).exists()) return stateJson("not_found", id, "");
         prefs.edit().putString(ACTIVE_KEY, id).apply();
-        return true;
+        return stateJson("ok", id, "");
     }
 
-    public synchronized boolean saveArticle(String rawId, String text) {
-        String id = safeId(rawId);
-        if (id.isEmpty()) return false;
-        try {
-            File file = articleFile(id);
-            writeUtf8(file, text == null ? "" : text);
-            file.setLastModified(System.currentTimeMillis());
-            prefs.edit().putString(ACTIVE_KEY, id).apply();
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
+    /** ok(text, revision) / not_found / read_error. Текст может быть пустым. */
     public synchronized String loadArticle(String rawId) {
         String id = safeId(rawId);
-        if (id.isEmpty()) return "";
-        try { return readUtf8(articleFile(id)); } catch (Exception e) { return ""; }
+        ArticleStore.ReadResult result = articles.read(id);
+        if (ArticleStore.OK.equals(result.status)) {
+            return articleJson("ok", id, result.revision, result.text, "");
+        }
+        return stateJson(result.status, id, result.code);
     }
+
+    /**
+     * Запись привязана к снимку (documentId, revision, text): успех подтверждает
+     * только эту редакцию, а устаревшая запись получает conflict.
+     */
+    public synchronized String saveArticle(String rawId, String expectedRevision, String text) {
+        String id = safeId(rawId);
+        ArticleStore.SaveResult result = articles.save(id, expectedRevision, text);
+        if (ArticleStore.OK.equals(result.status)) {
+            prefs.edit().putString(ACTIVE_KEY, id).apply();
+            return articleJson("ok", id, result.revision, "", "");
+        }
+        if (ArticleStore.CONFLICT.equals(result.status)) {
+            return articleJson("conflict", id, result.revision, "", "");
+        }
+        return stateJson(result.status, id, result.code);
+    }
+
+    private String stateJson(String status, String documentId, String code) {
+        return articleJson(status, documentId, "", "", code);
+    }
+
+    private String articleJson(String status, String documentId, String revision, String text, String code) {
+        try {
+            JSONObject out = new JSONObject();
+            out.put("status", status);
+            if (documentId != null && !documentId.isEmpty()) out.put("documentId", documentId);
+            if (revision != null && !revision.isEmpty()) out.put("revision", revision);
+            if (text != null && !text.isEmpty()) out.put("text", text);
+            if (code != null && !code.isEmpty()) out.put("code", code);
+            return out.toString();
+        } catch (Exception e) {
+            return "{\"status\":\"error\"}";
+        }
+    }
+
+    // ------------------------------------------------------------ список ----
 
     public synchronized String listArticlesJson() {
         JSONArray out = new JSONArray();
-        File[] files = articlesDir.listFiles((dir, name) -> name.endsWith(".txt"));
+        File[] files = articles.listFiles();
         if (files == null) return out.toString();
 
         List<File> list = new ArrayList<>();
@@ -123,13 +152,15 @@ public final class DocumentStore {
     public synchronized boolean deleteArticle(String rawId) {
         String id = safeId(rawId);
         if (id.isEmpty()) return false;
-        File article = articleFile(id);
+        File article = articles.fileFor(id);
         boolean deleted = !article.exists() || article.delete();
         if (!deleted) return false;
         deleteRecursively(versionDir(id));
         if (id.equals(prefs.getString(ACTIVE_KEY, ""))) prefs.edit().remove(ACTIVE_KEY).apply();
         return true;
     }
+
+    // ------------------------------------------------------------ версии ----
 
     public synchronized String saveVersion(String rawArticleId, String reason, String text) {
         JSONObject result = new JSONObject();
@@ -149,7 +180,7 @@ public final class DocumentStore {
             File newest = newestVersionFile(dir);
             if (newest != null && newest.length() == bytes.length) {
                 try {
-                    if (readUtf8(newest).equals(source)) {
+                    if (ArticleStore.readUtf8(newest).equals(source)) {
                         result.put("ok", false);
                         result.put("duplicate", true);
                         return result.toString();
@@ -171,8 +202,8 @@ public final class DocumentStore {
             String id = "v_" + now + "_" + UUID.randomUUID().toString().substring(0, 7);
             File textFile = versionTextFile(articleId, id);
             File metaFile = versionMetaFile(articleId, id);
-            writeBytes(textFile, bytes);
-            writeUtf8(metaFile, sanitizeReason(reason));
+            ArticleStore.writeBytes(textFile, bytes);
+            ArticleStore.writeAtomic(metaFile, sanitizeReason(reason));
             textFile.setLastModified(now);
             metaFile.setLastModified(now);
 
@@ -224,7 +255,7 @@ public final class DocumentStore {
         String articleId = safeId(rawArticleId);
         String versionId = safeId(rawVersionId);
         if (articleId.isEmpty() || versionId.isEmpty()) return "";
-        try { return readUtf8(versionTextFile(articleId, versionId)); } catch (Exception e) { return ""; }
+        try { return ArticleStore.readUtf8(versionTextFile(articleId, versionId)); } catch (Exception e) { return ""; }
     }
 
     public synchronized boolean deleteVersion(String rawArticleId, String rawVersionId) {
@@ -294,64 +325,10 @@ public final class DocumentStore {
             } else if (file.getName().endsWith(".txt")) {
                 File meta = new File(file.getParentFile(), file.getName().replace(".txt", ".meta"));
                 String reason = "";
-                try { reason = readUtf8(meta); } catch (Exception ignored) { }
+                try { reason = ArticleStore.readUtf8(meta); } catch (Exception ignored) { }
                 if (reason.startsWith("Авто")) out.add(file);
             }
         }
-    }
-
-    private void recoverAtomicFiles(File root) {
-        File[] children = root == null ? null : root.listFiles();
-        if (children == null) return;
-
-        // Recurse first; recovery rules apply independently inside every folder.
-        for (File child : children) {
-            if (child.isDirectory()) recoverAtomicFiles(child);
-        }
-
-        children = root.listFiles();
-        if (children == null) return;
-
-        // Prefer a fully written .tmp file over the older .bak copy. This preserves
-        // the newest edit if the process died after moving the original to backup.
-        for (File child : children) {
-            if (child.isDirectory()) continue;
-            String name = child.getName();
-            if (!name.endsWith(".tmp")) continue;
-            try {
-                File target = new File(child.getParentFile(), name.substring(0, name.length() - 4));
-                File backup = new File(target.getAbsolutePath() + ".bak");
-                if (target.exists()) {
-                    child.delete();
-                } else if (child.renameTo(target)) {
-                    if (backup.exists()) backup.delete();
-                }
-            } catch (Exception ignored) { }
-        }
-
-        children = root.listFiles();
-        if (children == null) return;
-        for (File child : children) {
-            if (child.isDirectory()) continue;
-            String name = child.getName();
-            if (!name.endsWith(".bak")) continue;
-            try {
-                File target = new File(child.getParentFile(), name.substring(0, name.length() - 4));
-                if (target.exists()) child.delete();
-                else child.renameTo(target);
-            } catch (Exception ignored) { }
-        }
-    }
-
-    private void cleanupTransientEmptyActiveArticle() {
-        String active = safeId(prefs.getString(ACTIVE_KEY, ""));
-        if (active.isEmpty()) return;
-        File article = articleFile(active);
-        if (!article.exists() || article.length() != 0L) return;
-        if (newestVersionFile(versionDir(active)) != null) return;
-        article.delete();
-        deleteRecursively(versionDir(active));
-        prefs.edit().remove(ACTIVE_KEY).apply();
     }
 
     private File newestVersionFile(File dir) {
@@ -364,7 +341,7 @@ public final class DocumentStore {
 
     private String readMeta(String articleId, String versionId) {
         try {
-            String value = readUtf8(versionMetaFile(articleId, versionId)).trim();
+            String value = ArticleStore.readUtf8(versionMetaFile(articleId, versionId)).trim();
             return value.isEmpty() ? "Версия" : value;
         } catch (Exception e) {
             return "Версия";
@@ -401,10 +378,9 @@ public final class DocumentStore {
 
     private String safeId(String raw) {
         String value = raw == null ? "" : raw.trim();
-        return value.matches("[A-Za-z0-9_-]{1,96}") ? value : "";
+        return ArticleStore.validId(value) ? value : "";
     }
 
-    private File articleFile(String id) { return new File(articlesDir, id + ".txt"); }
     private File versionDir(String articleId) { return new File(versionsDir, safeId(articleId)); }
     private File versionTextFile(String articleId, String versionId) { return new File(versionDir(articleId), safeId(versionId) + ".txt"); }
     private File versionMetaFile(String articleId, String versionId) { return new File(versionDir(articleId), safeId(versionId) + ".meta"); }
@@ -434,53 +410,6 @@ public final class DocumentStore {
             }
             return new String(out.toByteArray(), StandardCharsets.UTF_8);
         }
-    }
-
-    private String readUtf8(File file) throws Exception {
-        if (file == null || !file.exists()) return "";
-        try (BufferedInputStream in = new BufferedInputStream(new FileInputStream(file));
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            byte[] buffer = new byte[8192];
-            int n;
-            while ((n = in.read(buffer)) != -1) out.write(buffer, 0, n);
-            return new String(out.toByteArray(), StandardCharsets.UTF_8);
-        }
-    }
-
-    private void writeUtf8(File file, String text) throws Exception {
-        writeBytes(file, (text == null ? "" : text).getBytes(StandardCharsets.UTF_8));
-    }
-
-    private void writeBytes(File file, byte[] bytes) throws Exception {
-        File parent = file.getParentFile();
-        if (parent != null && !parent.exists() && !parent.mkdirs()) throw new Exception("mkdir");
-        File temp = new File(file.getAbsolutePath() + ".tmp");
-        File backup = new File(file.getAbsolutePath() + ".bak");
-
-        try (BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(temp))) {
-            out.write(bytes);
-            out.flush();
-        }
-
-        boolean hadOriginal = file.exists();
-        if (backup.exists() && !backup.delete()) {
-            temp.delete();
-            throw new Exception("backup cleanup");
-        }
-
-        if (hadOriginal && !file.renameTo(backup)) {
-            temp.delete();
-            throw new Exception("backup original");
-        }
-
-        if (temp.renameTo(file)) {
-            if (backup.exists()) backup.delete();
-            return;
-        }
-
-        if (hadOriginal && backup.exists()) backup.renameTo(file);
-        temp.delete();
-        throw new Exception("replace");
     }
 
     private boolean deleteIfExists(File file) { return file == null || !file.exists() || file.delete(); }

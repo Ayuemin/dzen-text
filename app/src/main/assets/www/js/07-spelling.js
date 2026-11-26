@@ -15,6 +15,7 @@ function runFullCheck(){
      toast('Локальная проверка обновлена');
    }catch(e){
      setCheckRunning(false);
+     analysisUiState='incomplete';
      toast('Не удалось завершить проверку');
      console.error(e);
    }

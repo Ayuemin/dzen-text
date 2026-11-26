@@ -1,6 +1,8 @@
-function setCheckRunning(v){const b=document.getElementById('checkBtn');if(!b)return;b.classList.toggle('running',!!v);b.setAttribute('aria-busy',v?'true':'false')}
-function markAnalysisStale(){const dot=document.getElementById('analysisDot');dot.classList.remove('bad');dot.classList.add('stale');dot.setAttribute('aria-label','Текст изменён — нажмите Проверить');dot.title='Текст изменён — нажмите ✓ для полной проверки'}
-function analyzeText(){const src=editor.value||'', issues=[], headings=headingsFromSource(src), sentences=sentenceObjects(src), paragraphs=paragraphObjects(src), allWords=wordMatches(src), totalWords=allWords.length;
+let analysisUiState='stale';
+function analysisStateLabel(){return analysisUiState==='running'?'проверяется':analysisUiState==='incomplete'?'проверка не завершена':analysisUiState==='stale'?'текст изменён':currentAnalysis&&currentAnalysis.warningCount?('замечаний: '+currentAnalysis.warningCount):'замечаний нет'}
+function setCheckRunning(v){const b=document.getElementById('checkBtn');if(b){b.classList.toggle('running',!!v);b.setAttribute('aria-busy',v?'true':'false')}if(v)analysisUiState='running';else if(analysisUiState==='running')analysisUiState='checked';if(typeof updateCurrentArticleUi==='function')updateCurrentArticleUi()}
+function markAnalysisStale(){analysisUiState='stale';const dot=document.getElementById('analysisDot');dot.classList.remove('bad');dot.classList.add('stale');dot.setAttribute('aria-label','Текст изменён — нажмите Проверить');dot.title='Текст изменён — нажмите ✓ для полной проверки';if(typeof updateCurrentArticleUi==='function')updateCurrentArticleUi()}
+function analyzeText(){let dzenChecked=false;const src=editor.value||'', issues=[], headings=headingsFromSource(src), sentences=sentenceObjects(src), paragraphs=paragraphObjects(src), allWords=wordMatches(src), totalWords=allWords.length;
  if(settings.riskCheck){const seen=new Set(),occupied=[],riskLower=src.toLocaleLowerCase('ru-RU');let riskShown=0;const terms=(settings.riskWords||'').split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean).filter(t=>{const k=t.toLocaleLowerCase('ru-RU');if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>b.length-a.length);outerRisk:for(const term of terms){for(const o of findTermOccurrences(src,term,riskLower)){if(occupied.some(r=>o.start<r.end&&o.end>r.start))continue;occupied.push(o);if(addIssue(issues,'risk',term,shortContext(src,o.start,o.end),o.start,o.end,'critical'))riskShown++;else break outerRisk}}}
  if(settings.headingCheck){for(const h of headings){const len=h.text.length;if(len<settings.headingMin)addIssue(issues,'heading','Короткий заголовок',`${len} знаков · ${h.text}`,h.start,h.end);else if(len>settings.headingMax)addIssue(issues,'heading','Длинный заголовок',`${len} знаков · ${h.text}`,h.start,h.end)}}
  if(settings.sentenceCheck){for(const s of sentences){if(s.words>settings.sentenceMax)addIssue(issues,'sentence',`Длинное предложение — ${s.words} слов`,shortContext(src,s.start,s.end),s.start,s.end)}}
@@ -14,13 +16,28 @@ function analyzeText(){const src=editor.value||'', issues=[], headings=headingsF
  if(settings.markdownCheck)analyzeMarkdown(src,issues);
  if(settings.aiStyleCheck!==false)analyzeAIStyle(src,headings,paragraphs,issues);
  if(settings.proofCheck)analyzeProofLocal(src,issues);
- if(settings.dzenCheck)analyzeDzenRules(src,headings,issues);
+ if(settings.dzenCheck)dzenChecked=analyzeDzenRules(src,headings,issues);
  const metrics={headings,lists:(src.match(/^\s*(?:[-*+] |\d+[.)] )/gm)||[]).length,links:(src.match(/https?:\/\/\S+/g)||[]).length,bold:(src.match(/\*\*[^*]+\*\*|__[^_]+__/g)||[]).length,sentences:sentences.length,avgSentence:sentences.length?Math.round(sentences.reduce((a,s)=>a+s.words,0)/sentences.length):0,paragraphs:paragraphs.length,words:totalWords};
- const issueOverflow={...(issues._overflow||{})},overflowTotal=Object.values(issueOverflow).reduce((a,b)=>a+(Number(b)||0),0);const typeCount=t=>issues.filter(x=>x.type===t).length+(issueOverflow[t]||0);const warningCount=issues.length+overflowTotal,dzenCount=typeCount('dzen'),aiStyleCount=typeCount('aiStyle'),editorCount=warningCount-dzenCount-aiStyleCount;currentAnalysis={issues,warningCount,dzenCount,aiStyleCount,editorCount,metrics,issueOverflow,overflowTotal};renderAnalysis();updateAnalysisDot();return currentAnalysis}
-function updateAnalysisDot(){const dot=document.getElementById('analysisDot');dot.classList.remove('stale');dot.classList.toggle('bad',currentAnalysis.warningCount>0);dot.setAttribute('aria-label',currentAnalysis.warningCount?`Есть замечания: ${currentAnalysis.warningCount}`:'Замечаний нет');dot.title=currentAnalysis.warningCount?`Есть замечания: ${currentAnalysis.warningCount}`:'Всё в пределах настроенных норм'}
-function issueGroups(){return [{id:'proof',name:'Опечатки и пунктуация'},{id:'aiStyle',name:'Признаки ИИ-стиля'},{id:'risk',name:'Контроль слов'},{id:'dzen',name:'Правила Дзена'},{id:'heading',name:'Заголовки'},{id:'headingStructure',name:'Структура H1–H3'},{id:'sentence',name:'Длинные предложения'},{id:'paragraph',name:'Длинные абзацы'},{id:'frequent',name:'Частые слова'},{id:'nearby',name:'Повторы рядом'},{id:'phrase',name:'Повторяющиеся фразы'},{id:'opening',name:'Одинаковые начала'},{id:'markdown',name:'Markdown'},{id:'structure',name:'Структура текста'}]}
+ const issueOverflow={...(issues._overflow||{})},overflowTotal=Object.values(issueOverflow).reduce((a,b)=>a+(Number(b)||0),0);const typeCount=t=>issues.filter(x=>x.type===t).length+(issueOverflow[t]||0);const typographicCount=typeCount('aiStyle'),dzenCount=typeCount('dzen'),warningCount=issues.length+overflowTotal-typographicCount,editorCount=warningCount-dzenCount;currentAnalysis={issues,warningCount,dzenCount,aiStyleCount:typographicCount,editorCount,metrics,issueOverflow,overflowTotal,dzenChecked};renderAnalysis();updateAnalysisDot();return currentAnalysis}
+function updateAnalysisDot(){analysisUiState='checked';const dot=document.getElementById('analysisDot');dot.classList.remove('stale');dot.classList.toggle('bad',currentAnalysis.warningCount>0);dot.setAttribute('aria-label',currentAnalysis.warningCount?`Есть замечания: ${currentAnalysis.warningCount}`:'Замечаний нет');dot.title=currentAnalysis.warningCount?`Есть замечания: ${currentAnalysis.warningCount}`:'Всё в пределах настроенных норм'}
+function issueGroups(){return [{id:'proof',name:'Опечатки и пунктуация'},{id:'aiStyle',name:'Типографика'},{id:'risk',name:'Контроль слов (ваш список)'},{id:'dzen',name:'Правила Дзена'},{id:'heading',name:'Заголовки'},{id:'headingStructure',name:'Структура H1–H3'},{id:'sentence',name:'Длинные предложения'},{id:'paragraph',name:'Длинные абзацы'},{id:'frequent',name:'Частые слова'},{id:'nearby',name:'Повторы рядом'},{id:'phrase',name:'Повторяющиеся фразы'},{id:'opening',name:'Одинаковые начала'},{id:'markdown',name:'Markdown'},{id:'structure',name:'Структура текста'}]}
 let analysisMode='problems';
 function setAnalysisMode(mode){analysisMode=['problems','all','dzen'].includes(mode)?mode:'problems';document.querySelectorAll('.analysisFilter').forEach(b=>b.classList.toggle('active',b.dataset.mode===analysisMode));renderAnalysis()}
-function renderDzenManual(){const items=(activeDzenRules().manual_checks||[]).map(x=>`<li>${escapeHtml(String(x))}</li>`).join('');return `<div class="analysisDzenNote"><b>Что приложение не может подтвердить автоматически</b><ul class="manualChecklist">${items}</ul></div>`}
+function renderDzenManual(){const rules=activeDzenRules();if(!rules)return '<div class="analysisDzenNote"><b>Правила Дзена не проверены</b><br>Пакет правил недоступен в этой сборке, поэтому отсутствие срабатываний ничего не подтверждает.</div>';const items=(rules.manual_checks||[]).map(x=>`<li>${escapeHtml(String(x))}</li>`).join('');return `<div class="analysisDzenNote"><b>Что приложение не может подтвердить автоматически</b><ul class="manualChecklist">${items}</ul></div>`}
+// Что именно проверено этой редакцией. Нужно рядом с любым «замечаний нет»,
+// чтобы отсутствие срабатываний не читалось как полная проверка текста.
+function analysisCoverageText(){
+  const done=[];
+  if(settings.proofCheck)done.push('опечатки и пунктуация');
+  if(settings.phraseCheck||settings.openingCheck||settings.nearbyCheck||settings.frequentCheck)done.push('повторы');
+  if(settings.headingCheck)done.push('заголовки');
+  if(settings.markdownCheck)done.push('Markdown');
+  if(settings.aiStyleCheck!==false)done.push('типографика');
+  if(settings.dzenCheck&&currentAnalysis.dzenChecked)done.push('правила Дзена '+dzenRulesVersion());
+  const unchecked=['орфография по словарю','факты','модерация Дзена'];
+  if(!settings.dzenCheck)unchecked.unshift('правила Дзена (выключены в настройках)');
+  else if(!currentAnalysis.dzenChecked)unchecked.unshift('правила Дзена (пакет недоступен)');
+  return 'Проверено: '+(done.length?done.join(', '):'ничего')+'. Не проверено: '+unchecked.join(', ')+'.';
+}
 function reportTypeName(type){const g=issueGroups().find(x=>x.id===type);return g?g.name:String(type||'Замечание')}
 function cleanReportText(s){return String(s||'').replace(/\s+/g,' ').trim()}

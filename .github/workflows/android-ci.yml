@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - local-first-v1.9
+      - 'work/**'
   pull_request:
     branches:
       - main
@@ -60,6 +61,23 @@ jobs:
           python3 tools/check_local_first.py
           node tools/test_publish_export.js
           node tools/test_publish_copy.js
+
+      - name: Check Dzen rule pack
+        run: python3 tools/check_dzen_rules.py --check
+
+      - name: Behavioural tests (documents, menu, language, rules)
+        run: node tools/test_r1_behavior.js
+
+      - name: JVM storage and export tests
+        run: |
+          mkdir -p build/jvm-test
+          javac -d build/jvm-test \
+            app/src/main/java/ru/dzenprep/texteditor/ArticleStore.java \
+            app/src/main/java/ru/dzenprep/texteditor/ExportSnapshots.java \
+            tools/jvm-test/ArticleStoreTest.java \
+            tools/jvm-test/ExportSnapshotsTest.java
+          java -cp build/jvm-test ArticleStoreTest
+          java -cp build/jvm-test ExportSnapshotsTest
 
       - uses: gradle/actions/setup-gradle@v4
         with:

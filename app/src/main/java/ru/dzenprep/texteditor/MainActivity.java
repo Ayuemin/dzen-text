@@ -76,9 +76,9 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private String synonymName = "";
     private int synonymCount = 0;
     private volatile String bundledDictionaryError = "";
-    private volatile String pendingReportText = "";
-    private volatile String pendingArticleText = "";
-    private volatile String pendingArticleFileName = "article.md";
+    private ExportSnapshots exports;
+    private String pendingExportId = "";
+    private String pendingExportKind = "";
     private DocumentStore documentStore;
 
     @Override
@@ -88,6 +88,13 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         web = new WebView(this);
         setContentView(web);
         documentStore = new DocumentStore(this);
+        exports = new ExportSnapshots(getCacheDir());
+        // Осиротевшие снимки живут в кэше и не попадают в резервные копии.
+        exports.cleanupOrphans(24L * 60L * 60L * 1000L, null);
+        if (state != null) {
+            pendingExportId = safeExportId(state.getString("pending_export_id", ""));
+            pendingExportKind = state.getString("pending_export_kind", "");
+        }
 
         WebSettings ws = web.getSettings();
         ws.setJavaScriptEnabled(true);
@@ -305,35 +312,24 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
         @JavascriptInterface
         public void saveReport(final String text, final String fileName) {
-            runOnUiThread(() -> {
-                pendingReportText = text == null ? "" : text;
-                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("text/plain");
-                intent.putExtra(Intent.EXTRA_TITLE, (fileName == null || fileName.trim().isEmpty()) ? "Dzen-Text-report.txt" : fileName);
-                try {
-                    startActivityForResult(intent, REQUEST_SAVE_REPORT);
-                } catch (Exception e) {
-                    runJs("window.onNativeReportError && window.onNativeReportError('Не удалось открыть сохранение файла')");
-                }
-            });
+            runOnUiThread(() -> startExport(
+                    ExportSnapshots.KIND_REPORT,
+                    text,
+                    (fileName == null || fileName.trim().isEmpty()) ? "Dzen-Text-report.txt" : fileName,
+                    REQUEST_SAVE_REPORT,
+                    "text/plain",
+                    "window.onNativeReportError && window.onNativeReportError('Не удалось подготовить отчёт для сохранения')"));
         }
 
         @JavascriptInterface
         public void saveArticleFile(final String text, final String fileName) {
-            runOnUiThread(() -> {
-                pendingArticleText = text == null ? "" : text;
-                pendingArticleFileName = (fileName == null || fileName.trim().isEmpty()) ? "article.md" : fileName.trim();
-                Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-                intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("text/markdown");
-                intent.putExtra(Intent.EXTRA_TITLE, pendingArticleFileName);
-                try {
-                    startActivityForResult(intent, REQUEST_SAVE_ARTICLE);
-                } catch (Exception e) {
-                    runJs("window.onNativeArticleSaveError && window.onNativeArticleSaveError('Не удалось открыть сохранение статьи')");
-                }
-            });
+            runOnUiThread(() -> startExport(
+                    ExportSnapshots.KIND_ARTICLE,
+                    text,
+                    (fileName == null || fileName.trim().isEmpty()) ? "article.md" : fileName.trim(),
+                    REQUEST_SAVE_ARTICLE,
+                    "text/markdown",
+                    "window.onNativeArticleSaveError && window.onNativeArticleSaveError('Не удалось подготовить статью для сохранения')"));
         }
     }
 
@@ -390,11 +386,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     }
 
     public class DocumentsBridge {
-        @JavascriptInterface public String ensureActiveArticle() { return documentStore.ensureActiveArticle(); }
+        @JavascriptInterface public String activeArticleState() { return documentStore.activeArticleState(); }
         @JavascriptInterface public String createArticle() { return documentStore.createArticle(); }
-        @JavascriptInterface public String activeArticleId() { return documentStore.activeArticleId(); }
-        @JavascriptInterface public boolean setActiveArticle(String id) { return documentStore.setActiveArticle(id); }
-        @JavascriptInterface public boolean saveArticle(String id, String text) { return documentStore.saveArticle(id, text); }
+        @JavascriptInterface public String setActiveArticle(String id) { return documentStore.setActiveArticle(id); }
+        @JavascriptInterface public String saveArticle(String id, String revision, String text) { return documentStore.saveArticle(id, revision, text); }
         @JavascriptInterface public String loadArticle(String id) { return documentStore.loadArticle(id); }
         @JavascriptInterface public String listArticles() { return documentStore.listArticlesJson(); }
         @JavascriptInterface public boolean deleteArticle(String id) { return documentStore.deleteArticle(id); }
@@ -469,52 +464,14 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (resultCode != RESULT_OK || data == null) {
-            if (requestCode == REQUEST_SAVE_REPORT) pendingReportText = "";
-            if (requestCode == REQUEST_SAVE_ARTICLE) {
-                pendingArticleText = "";
-                pendingArticleFileName = "article.md";
-            }
+        if (requestCode == REQUEST_SAVE_REPORT || requestCode == REQUEST_SAVE_ARTICLE) {
+            handleExportResult(requestCode, resultCode, data);
             return;
         }
+
+        if (resultCode != RESULT_OK || data == null) return;
         Uri uri = data.getData();
-        if (uri == null) {
-            if (requestCode == REQUEST_SAVE_REPORT) pendingReportText = "";
-            if (requestCode == REQUEST_SAVE_ARTICLE) {
-                pendingArticleText = "";
-                pendingArticleFileName = "article.md";
-            }
-            return;
-        }
-
-        if (requestCode == REQUEST_SAVE_REPORT) {
-            try (OutputStream out = getContentResolver().openOutputStream(uri)) {
-                if (out == null) throw new Exception("stream");
-                out.write(pendingReportText.getBytes(StandardCharsets.UTF_8));
-                out.flush();
-                runJs("window.onNativeReportSaved && window.onNativeReportSaved('TXT')");
-            } catch (Exception e) {
-                runJs("window.onNativeReportError && window.onNativeReportError('Не удалось сохранить отчёт')");
-            } finally {
-                pendingReportText = "";
-            }
-            return;
-        }
-
-        if (requestCode == REQUEST_SAVE_ARTICLE) {
-            try (OutputStream out = getContentResolver().openOutputStream(uri)) {
-                if (out == null) throw new Exception("stream");
-                out.write(pendingArticleText.getBytes(StandardCharsets.UTF_8));
-                out.flush();
-                runJs("window.onNativeArticleSaved && window.onNativeArticleSaved(" + JSONObject.quote(pendingArticleFileName) + ")");
-            } catch (Exception e) {
-                runJs("window.onNativeArticleSaveError && window.onNativeArticleSaveError('Не удалось сохранить статью')");
-            } finally {
-                pendingArticleText = "";
-                pendingArticleFileName = "article.md";
-            }
-            return;
-        }
+        if (uri == null) return;
 
         if (requestCode == REQUEST_OPEN_BACKGROUND) {
             try {
@@ -580,6 +537,132 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         }
     }
 
+
+    // ------------------------------------------------------------- экспорт ----
+
+    /**
+     * До открытия системного диалога текст фиксируется в приватном кэше.
+     * Если снимок не подготовлен, диалог не открывается: пустой файл вместо
+     * данных не создаётся.
+     */
+    private void startExport(String kind, String text, String name, int requestCode, String mime, String errorJs) {
+        if (exports == null) {
+            runJs(errorJs);
+            return;
+        }
+        byte[] bytes = (text == null ? "" : text).getBytes(StandardCharsets.UTF_8);
+        ExportSnapshots.Op op = exports.create(kind, name, bytes);
+        if (!op.ok()) {
+            runJs(errorJs);
+            return;
+        }
+        pendingExportId = op.id;
+        pendingExportKind = kind;
+        exports.setPendingId(op.id);
+
+        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType(mime);
+        intent.putExtra(Intent.EXTRA_TITLE, name);
+        try {
+            startActivityForResult(intent, requestCode);
+        } catch (Exception e) {
+            finishExport(op.id);
+            runJs(errorJs);
+        }
+    }
+
+    private void handleExportResult(int requestCode, int resultCode, Intent data) {
+        boolean article = requestCode == REQUEST_SAVE_ARTICLE;
+        String expectedKind = article ? ExportSnapshots.KIND_ARTICLE : ExportSnapshots.KIND_REPORT;
+        String errorPrefix = article
+                ? "window.onNativeArticleSaveError && window.onNativeArticleSaveError("
+                : "window.onNativeReportError && window.onNativeReportError(";
+        String cancelJs = article
+                ? "window.onNativeArticleExportCancelled && window.onNativeArticleExportCancelled()"
+                : "window.onNativeReportExportCancelled && window.onNativeReportExportCancelled()";
+
+        // После пересоздания Activity привязка берётся из saved state, а если её
+        // нет — из единственной записи незавершённой операции.
+        String opId = safeExportId(pendingExportId);
+        if (opId.isEmpty() && exports != null) opId = safeExportId(exports.pendingId());
+        ExportSnapshots.Op op = opId.isEmpty() || exports == null ? null : exports.load(opId);
+        boolean hasUri = data != null && data.getData() != null;
+        String[] decision = ExportSnapshots.decide(resultCode == RESULT_OK, hasUri, op, expectedKind);
+        if (ExportSnapshots.ACTION_CANCEL.equals(decision[0])) {
+            finishExport(opId);
+            runJs(cancelJs);
+            return;
+        }
+        if (ExportSnapshots.ACTION_ERROR.equals(decision[0])) {
+            finishExport(opId);
+            runJs(errorPrefix + JSONObject.quote(decision[1]) + ")");
+            return;
+        }
+
+        byte[] bytes = exports.readBytes(op);
+        if (bytes == null) {
+            finishExport(opId);
+            runJs(errorPrefix + JSONObject.quote(
+                    "Снимок экспорта повреждён. Файл не записан, повторите экспорт.") + ")");
+            return;
+        }
+
+        String failure = writeExport(data.getData(), bytes);
+        String name = op.name;
+        finishExport(opId);
+        if (failure != null) {
+            runJs(errorPrefix + JSONObject.quote(failure) + ")");
+            return;
+        }
+        if (article) {
+            runJs("window.onNativeArticleSaved && window.onNativeArticleSaved(" + JSONObject.quote(name) + ")");
+        } else {
+            runJs("window.onNativeReportSaved && window.onNativeReportSaved('TXT')");
+        }
+    }
+
+    /** null — запись и закрытие потока подтверждены. */
+    private String writeExport(Uri uri, byte[] bytes) {
+        OutputStream out = null;
+        try {
+            out = getContentResolver().openOutputStream(uri);
+            if (out == null) return "Не удалось открыть файл для записи";
+            out.write(bytes);
+            out.flush();
+            out.close();
+            out = null;
+            return null;
+        } catch (Exception e) {
+            return out == null ? "Не удалось открыть файл для записи" : "Не удалось записать файл";
+        } finally {
+            if (out != null) {
+                try { out.close(); } catch (Exception ignored) { }
+            }
+        }
+    }
+
+    private void finishExport(String id) {
+        String safe = safeExportId(id);
+        if (!safe.isEmpty() && exports != null) exports.delete(safe);
+        pendingExportId = "";
+        pendingExportKind = "";
+        if (exports != null) exports.setPendingId("");
+    }
+
+    private String safeExportId(String raw) {
+        String value = raw == null ? "" : raw.trim();
+        return value.matches("[A-Za-z0-9_-]{1,64}") ? value : "";
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (!pendingExportId.isEmpty()) {
+            outState.putString("pending_export_id", pendingExportId);
+            outState.putString("pending_export_kind", pendingExportKind);
+        }
+    }
 
     private void installKeyboardObserver() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

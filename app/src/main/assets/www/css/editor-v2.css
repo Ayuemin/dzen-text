@@ -1186,3 +1186,63 @@ body.keyboard-open .sheetBackdrop.open .sheet{
 body.keyboard-open .ideasSheet{
   max-height:calc(100vh - var(--keyboardInset) - max(12px,env(safe-area-inset-top)))!important;
 }
+
+
+/* R1: статус сохранения, сообщение хранилища и поведение панели. */
+.saveStatus{
+  pointer-events:auto!important;
+  position:absolute!important;
+  right:14px!important;
+  top:0!important;
+  min-height:40px!important;
+  padding:6px 12px!important;
+  border:1px solid color-mix(in srgb,var(--paper-text) 14%,transparent)!important;
+  border-radius:999px!important;
+  background:color-mix(in srgb,var(--paper-bg) 84%,transparent)!important;
+  color:var(--paper-muted)!important;
+  font:12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  white-space:nowrap;
+}
+.saveStatus.saveDirty{color:var(--paper-text)!important}
+.saveStatus.saveError{color:#b8443c!important;border-color:#b8443c!important}
+.saveStatus:disabled{opacity:1!important}
+.saveFallback{
+  pointer-events:auto!important;
+  position:absolute!important;
+  right:14px!important;
+  top:46px!important;
+  min-height:36px!important;
+  padding:5px 11px!important;
+  border:1px solid #b8443c!important;
+  border-radius:999px!important;
+  background:var(--surface)!important;
+  color:#b8443c!important;
+  font:12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+.saveFallback[hidden]{display:none!important}
+
+.storageError{
+  display:none;
+  position:fixed;
+  z-index:17;
+  left:12px;
+  right:12px;
+  top:calc(var(--systemBarTop) + 56px);
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid #b8443c;
+  border-radius:16px;
+  padding:14px 15px;
+  box-shadow:0 12px 32px rgba(0,0,0,.22);
+}
+.storageError.open{display:block}
+.storageErrorTitle{font-weight:700;font-size:15px;margin-bottom:5px}
+.storageErrorText{font-size:13px;line-height:1.45;color:var(--muted)}
+.storageErrorActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}
+.storageErrorActions .nativeBtn{min-height:44px}
+.storageError .nativeBtn[hidden]{display:none!important}
+
+body.drawer-open{overflow:hidden!important}
+body.drawer-open .app{overflow:hidden!important}
+.sideDrawer{overflow-y:auto!important;overscroll-behavior:contain;min-height:0}
+.drawerSpacer{flex:0 0 auto!important;min-height:6px}
