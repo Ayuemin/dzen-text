@@ -340,6 +340,24 @@ async function main() {
     app.stop();
   });
 
+  await check('SPELL-12', 'встроенный список слов корректен и не дублируется', async () => {
+    const fs = require('fs');
+    const path = require('path');
+    const file = path.join(__dirname, '..', 'app/src/main/assets/hunspell/extra-words.txt');
+    assert(fs.existsSync(file), 'нет встроенного списка слов');
+    const lines = fs.readFileSync(file, 'utf8').split('\n').map(l => l.trim()).filter(Boolean);
+    const words = lines.filter(l => !l.startsWith('#'));
+    assert(words.length > 500, 'список подозрительно короткий: ' + words.length);
+    const seen = new Set();
+    const duplicates = [];
+    for (const word of words) {
+      if (seen.has(word)) duplicates.push(word);
+      seen.add(word);
+      assert(/^[а-яё][а-яё'’\-]*$/.test(word), 'недопустимая строка в списке: ' + word);
+    }
+    eq(duplicates.length, 0, 'дубликаты в списке: ' + duplicates.slice(0, 5).join(', '));
+  });
+
   // ---------------------------------------------------------------- ARCHIVE --
   await check('ARCH-1', 'архив собирает статьи, версии, идеи и слова с контрольными суммами', async () => {
     const { app, native, spelling } = bootSpell('# Статья\n\nТекст статьи.');

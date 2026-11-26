@@ -70,6 +70,9 @@ jobs:
       - name: Check Dzen rule pack
         run: python3 tools/check_dzen_rules.py --check
 
+      - name: Check bundled spelling word list
+        run: python3 tools/build_extra_words.py --check
+
       - name: Behavioural tests (documents, menu, language, rules)
         run: node tools/test_r1_behavior.js
 
@@ -111,6 +114,8 @@ jobs:
                   "assets/hunspell/ru_RU.aff",
                   "assets/hunspell/ru_RU.dic",
                   "assets/hunspell/PROVENANCE.txt",
+                  "assets/hunspell/extra-words.txt",
+                  "assets/hunspell/yo-lexicon.txt",
                   "assets/licenses/hunspell-MPL-1.1.txt",
                   "assets/licenses/LibreOffice-ru_RU-README.txt",
                   "lib/arm64-v8a/libhunspell-editor.so",
@@ -150,8 +155,11 @@ jobs:
       - name: Collect corpus words
         run: node tools/spell_collect_words.js build/corpus-words.json
 
+      - name: Check bundled word list is up to date
+        run: python3 tools/build_extra_words.py --check
+
       - name: Predict with pinned Hunspell
-        run: python3 tools/spell_predict.py --hunspell build/hunspell-cli --dict app/src/main/assets/hunspell --words build/corpus-words.json --out build/spell-predictions.json
+        run: python3 tools/spell_predict.py --hunspell build/hunspell-cli --dict app/src/main/assets/hunspell --words build/corpus-words.json --out build/spell-predictions.json --extra app/src/main/assets/hunspell/extra-words.txt
 
       - name: Score spelling quality
         run: node tools/spell_quality.js --predictions build/spell-predictions.json --report build/spell-quality.json

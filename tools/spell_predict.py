@@ -66,11 +66,27 @@ def main():
     parser.add_argument("--dict", required=True, help="каталог с ru_RU.aff и ru_RU.dic")
     parser.add_argument("--words", required=True)
     parser.add_argument("--out", required=True)
+    parser.add_argument("--extra", default="", help="встроенный список слов, который приложение добавляет к словарю")
     args = parser.parse_args()
 
     with open(args.words, encoding="utf-8") as handle:
         words = json.load(handle)
     predictions = predict(args.hunspell, args.dict + "/ru_RU", words)
+
+    # Приложение добавляет встроенный список слов в рантайме (add()). Для замера
+    # качества применяем тот же список к предсказаниям: это те же слова, что
+    # реально не будут помечены на устройстве.
+    if args.extra:
+        extra = set()
+        with open(args.extra, encoding="utf-8") as handle:
+            for line in handle:
+                word = line.strip().lower()
+                if word and not word.startswith("#"):
+                    extra.add(word)
+        for word in list(predictions):
+            if word.lower() in extra:
+                predictions[word] = {"misspelled": False, "suggestions": []}
+        print(f"extra words applied: {len(extra)}")
     with open(args.out, "w", encoding="utf-8") as handle:
         json.dump(predictions, handle, ensure_ascii=False, indent=1)
     print(f"predicted {len(predictions)} words -> {args.out}")

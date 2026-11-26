@@ -49,6 +49,7 @@ final class HunspellSpellingBridge implements AutoCloseable {
     private volatile long initMillis = 0L;
     private volatile boolean closed = false;
     private volatile String yoLexiconJson;
+    private volatile List<String> extraWords;
 
     HunspellSpellingBridge(Context context, WebView web) {
         this.context = context.getApplicationContext();
@@ -59,6 +60,7 @@ final class HunspellSpellingBridge implements AutoCloseable {
         worker.execute(() -> {
             try {
                 HunspellSpellingEngine ready = new HunspellSpellingEngine(context);
+                for (String word : bundledExtraWords()) ready.addWord(word);
                 for (String word : userWordsSet()) ready.addWord(word);
                 if (closed) {
                     ready.close();
@@ -298,6 +300,7 @@ final class HunspellSpellingBridge implements AutoCloseable {
             out.put("moduleVersion", HunspellSpellingEngine.MODULE_VERSION);
             out.put("initMs", initMillis);
             out.put("userWords", userWordsSet().size());
+            out.put("bundledWords", extraWords == null ? 0 : extraWords.size());
             out.put("generation", generation.get());
             if (!error.isEmpty()) out.put("error", error);
         } catch (Exception ignored) { }
@@ -314,6 +317,7 @@ final class HunspellSpellingBridge implements AutoCloseable {
             if (old != null) old.close();
             try {
                 HunspellSpellingEngine ready = new HunspellSpellingEngine(context);
+                for (String word : bundledExtraWords()) ready.addWord(word);
                 for (String word : userWordsSet()) ready.addWord(word);
                 if (closed || token != generation.get()) {
                     ready.close();
@@ -328,6 +332,30 @@ final class HunspellSpellingBridge implements AutoCloseable {
             }
             notifyReady();
         });
+    }
+
+    /**
+     * Встроенный список современных слов, которых нет в ru_RU: заимствования,
+     * сленг, имена и названия. Готовится tools/build_extra_words.py и лежит в APK
+     * как обычный текстовый ресурс; в словаре он только дополняет ru_RU.
+     */
+    private List<String> bundledExtraWords() {
+        if (extraWords != null) return extraWords;
+        List<String> words = new ArrayList<>();
+        try (java.io.InputStream in = context.getAssets().open("hunspell/extra-words.txt");
+             java.io.BufferedReader reader = new java.io.BufferedReader(
+                     new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String word = line.trim();
+                if (word.isEmpty() || word.startsWith("#")) continue;
+                if (SpellingPolicy.isSafeRussianSpellToken(word)) words.add(word);
+            }
+        } catch (Throwable ignored) {
+            // Без дополнительного списка остаётся базовый словарь.
+        }
+        extraWords = words;
+        return words;
     }
 
     private Set<String> userWordsSet() {

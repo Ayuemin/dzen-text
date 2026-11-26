@@ -81,7 +81,8 @@ function spellDictStatusHtml() {
   const list = words.length
     ? '<div class="spellDictWords">' + words.slice(0, 300).map(w => '<span class="spellDictWord">' + escapeHtml(w) + '<button type="button" class="spellDictRemove" aria-label="Удалить слово ' + escapeHtml(w) + ' из личного словаря" onclick="spellDictRemove(' + spellJsArg(w) + ')">×</button></span>').join('') + '</div>' + (words.length > 300 ? '<div class="smallNote">Показаны первые 300 слов из ' + words.length + '.</div>' : '')
     : '<div class="smallNote">Личных слов пока нет. Слово можно добавить из замечания «В личный словарь».</div>';
-  return '<div class="dictStatus">' + engine + ' · своих слов: <b>' + words.length + '</b></div>' + list;
+  const bundled = Number(status.bundledWords) || 0;
+  return '<div class="dictStatus">' + engine + ' · встроенных современных слов: <b>' + bundled + '</b> · своих слов: <b>' + words.length + '</b></div>' + list;
 }
 
 function renderSpellDictionary() {
