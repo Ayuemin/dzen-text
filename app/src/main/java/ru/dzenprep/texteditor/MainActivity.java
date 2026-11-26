@@ -58,9 +58,12 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private static final int REQUEST_OPEN_BACKGROUND = 1910;
     private static final int REQUEST_OPEN_FONT = 1911;
     private static final int REQUEST_SAVE_ARTICLE = 1912;
+    private static final int REQUEST_OPEN_SPELL_DICT = 1913;
+    private static final int REQUEST_SAVE_SPELL_DICT = 1914;
     private static final int MAX_FILE_BYTES = 4 * 1024 * 1024;
     private static final int MAX_DICTIONARY_BYTES = 16 * 1024 * 1024;
     private static final int MAX_FONT_BYTES = 6 * 1024 * 1024;
+    private static final int MAX_SPELL_DICT_BYTES = 2 * 1024 * 1024;
     private static final String DICT_FILE = "user_synonyms.dat";
     private static final String BACKGROUND_FILE = "editor_background.jpg"; // legacy single background
     private static final String BACKGROUND_DIR = "editor_backgrounds";
@@ -80,6 +83,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private String pendingExportId = "";
     private String pendingExportKind = "";
     private DocumentStore documentStore;
+    private HunspellSpellingBridge spelling;
 
     @Override
     public void onCreate(Bundle state) {
@@ -110,7 +114,11 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         web.addJavascriptInterface(new PublishBridge(), "AndroidPublish");
         web.addJavascriptInterface(new DictionaryBridge(), "AndroidDictionary");
         web.addJavascriptInterface(new DocumentsBridge(), "AndroidDocuments");
+        web.addJavascriptInterface(new SpellingFileBridge(), "AndroidSpellingFile");
+        spelling = new HunspellSpellingBridge(this, web);
+        web.addJavascriptInterface(spelling, "AndroidSpelling");
         installKeyboardObserver();
+        spelling.start();
         loadBundledDictionary();
         loadSavedDictionary();
 
@@ -385,6 +393,35 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         }
     }
 
+    /** Выбор файла личного словаря: загрузка и сохранение через системный диалог. */
+    public class SpellingFileBridge {
+        @JavascriptInterface
+        public void pick() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain"});
+                try {
+                    startActivityForResult(intent, REQUEST_OPEN_SPELL_DICT);
+                } catch (Exception e) {
+                    runJs("window.onNativeSpellDictError && window.onNativeSpellDictError('Не удалось открыть выбор файла словаря')");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void save(final String text, final String fileName) {
+            runOnUiThread(() -> startExport(
+                    ExportSnapshots.KIND_SPELL_DICT,
+                    text,
+                    (fileName == null || fileName.trim().isEmpty()) ? "dzen-text-spelling-dictionary.json" : fileName.trim(),
+                    REQUEST_SAVE_SPELL_DICT,
+                    "application/json",
+                    "window.onNativeSpellDictExportError && window.onNativeSpellDictExportError('Не удалось подготовить словарь для сохранения')"));
+        }
+    }
+
     public class DocumentsBridge {
         @JavascriptInterface public String activeArticleState() { return documentStore.activeArticleState(); }
         @JavascriptInterface public String createArticle() { return documentStore.createArticle(); }
@@ -464,7 +501,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQUEST_SAVE_REPORT || requestCode == REQUEST_SAVE_ARTICLE) {
+        if (requestCode == REQUEST_SAVE_REPORT || requestCode == REQUEST_SAVE_ARTICLE
+                || requestCode == REQUEST_SAVE_SPELL_DICT) {
             handleExportResult(requestCode, resultCode, data);
             return;
         }
@@ -472,6 +510,18 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         if (resultCode != RESULT_OK || data == null) return;
         Uri uri = data.getData();
         if (uri == null) return;
+
+        if (requestCode == REQUEST_OPEN_SPELL_DICT) {
+            try {
+                byte[] bytes = readLimited(uri, MAX_SPELL_DICT_BYTES);
+                String text = new String(bytes, StandardCharsets.UTF_8);
+                runJs("window.onNativeSpellDictLoaded && window.onNativeSpellDictLoaded("
+                        + JSONObject.quote(text) + "," + JSONObject.quote(readDisplayName(uri)) + ")");
+            } catch (Exception e) {
+                runJs("window.onNativeSpellDictError && window.onNativeSpellDictError('Не удалось прочитать файл словаря')");
+            }
+            return;
+        }
 
         if (requestCode == REQUEST_OPEN_BACKGROUND) {
             try {
@@ -574,11 +624,17 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     private void handleExportResult(int requestCode, int resultCode, Intent data) {
         boolean article = requestCode == REQUEST_SAVE_ARTICLE;
-        String expectedKind = article ? ExportSnapshots.KIND_ARTICLE : ExportSnapshots.KIND_REPORT;
-        String errorPrefix = article
+        boolean spellDict = requestCode == REQUEST_SAVE_SPELL_DICT;
+        String expectedKind = spellDict ? ExportSnapshots.KIND_SPELL_DICT
+                : article ? ExportSnapshots.KIND_ARTICLE : ExportSnapshots.KIND_REPORT;
+        String errorPrefix = spellDict
+                ? "window.onNativeSpellDictExportError && window.onNativeSpellDictExportError("
+                : article
                 ? "window.onNativeArticleSaveError && window.onNativeArticleSaveError("
                 : "window.onNativeReportError && window.onNativeReportError(";
-        String cancelJs = article
+        String cancelJs = spellDict
+                ? "window.onNativeSpellDictExportCancelled && window.onNativeSpellDictExportCancelled()"
+                : article
                 ? "window.onNativeArticleExportCancelled && window.onNativeArticleExportCancelled()"
                 : "window.onNativeReportExportCancelled && window.onNativeReportExportCancelled()";
 
@@ -615,7 +671,9 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             runJs(errorPrefix + JSONObject.quote(failure) + ")");
             return;
         }
-        if (article) {
+        if (spellDict) {
+            runJs("window.onNativeSpellDictExported && window.onNativeSpellDictExported(" + JSONObject.quote(name) + ")");
+        } else if (article) {
             runJs("window.onNativeArticleSaved && window.onNativeArticleSaved(" + JSONObject.quote(name) + ")");
         } else {
             runJs("window.onNativeReportSaved && window.onNativeReportSaved('TXT')");
@@ -1135,6 +1193,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     @Override
     protected void onDestroy() {
         finalUtteranceId = null;
+        if (spelling != null) { spelling.close(); spelling = null; }
         if (tts != null) { tts.stop(); tts.shutdown(); }
         if (web != null) web.destroy();
         super.onDestroy();

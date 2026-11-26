@@ -10,5 +10,13 @@ captures/
 *.jks
 *.keystore
 keystore.properties
+# Ресурсы орфографии готовятся tools/prepare_hunspell_assets.sh (закреплённые версии)
+app/src/main/cpp/vendor/
+app/src/main/assets/hunspell/*.aff
+app/src/main/assets/hunspell/*.dic
+app/src/main/assets/hunspell/README_ru_RU.txt
+app/src/main/assets/hunspell/PROVENANCE.txt
+app/src/main/assets/licenses/hunspell-MPL-1.1.txt
+app/src/main/assets/licenses/LibreOffice-ru_RU-README.txt
 .DS_Store
 Thumbs.db

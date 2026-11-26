@@ -318,7 +318,11 @@ function createApp(options) {
   win.evalInApp = code => vm.runInContext(code, ctx);
 
   const native = opts.native || createFakeDocuments();
-  const bridges = { AndroidDocuments: native.documents, AndroidFile: native.file, AndroidPublish: native.publish, AndroidTTS: native.tts, AndroidDictionary: native.dictionary };
+  const bridges = {
+    AndroidDocuments: native.documents, AndroidFile: native.file, AndroidPublish: native.publish,
+    AndroidTTS: native.tts, AndroidDictionary: native.dictionary,
+    AndroidSpelling: native.spelling, AndroidSpellingFile: native.spellingFile,
+  };
   for (const [name, value] of Object.entries(bridges)) {
     if (!value) continue;
     ctx[name] = value;

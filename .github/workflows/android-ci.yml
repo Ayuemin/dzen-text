@@ -35,7 +35,12 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
             "platform-tools" \
             "platforms;android-35" \
-            "build-tools;35.0.0"
+            "build-tools;35.0.0" \
+            "ndk;27.2.12479018" \
+            "cmake;3.22.1"
+
+      - name: Prepare pinned spelling assets
+        run: bash tools/prepare_hunspell_assets.sh
 
       - name: Check editor JavaScript
         run: |
@@ -68,16 +73,22 @@ jobs:
       - name: Behavioural tests (documents, menu, language, rules)
         run: node tools/test_r1_behavior.js
 
+      - name: Behavioural tests (spelling, review, publish)
+        run: node tools/test_spelling_behavior.js
+
       - name: JVM storage and export tests
         run: |
           mkdir -p build/jvm-test
           javac -d build/jvm-test \
             app/src/main/java/ru/dzenprep/texteditor/ArticleStore.java \
             app/src/main/java/ru/dzenprep/texteditor/ExportSnapshots.java \
+            app/src/main/java/ru/dzenprep/texteditor/SpellingPolicy.java \
             tools/jvm-test/ArticleStoreTest.java \
-            tools/jvm-test/ExportSnapshotsTest.java
+            tools/jvm-test/ExportSnapshotsTest.java \
+            tools/jvm-test/SpellingPolicyTest.java
           java -cp build/jvm-test ArticleStoreTest
           java -cp build/jvm-test ExportSnapshotsTest
+          java -cp build/jvm-test SpellingPolicyTest
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -85,6 +96,34 @@ jobs:
 
       - name: Build debug and release
         run: gradle --no-daemon :app:assembleDebug :app:assembleRelease
+
+      - name: Verify spelling payload in the APK
+        run: |
+          set -euo pipefail
+          APK=app/build/outputs/apk/release/app-release-unsigned.apk
+          test -f "$APK"
+          python3 - "$APK" <<'PY'
+          import sys, zipfile
+          apk = sys.argv[1]
+          with zipfile.ZipFile(apk) as z:
+              names = set(z.namelist())
+              required = {
+                  "assets/hunspell/ru_RU.aff",
+                  "assets/hunspell/ru_RU.dic",
+                  "assets/hunspell/PROVENANCE.txt",
+                  "assets/licenses/hunspell-MPL-1.1.txt",
+                  "assets/licenses/LibreOffice-ru_RU-README.txt",
+                  "lib/arm64-v8a/libhunspell-editor.so",
+                  "lib/armeabi-v7a/libhunspell-editor.so",
+                  "lib/x86_64/libhunspell-editor.so",
+              }
+              missing = sorted(required - names)
+              if missing:
+                  raise SystemExit("APK missing spelling payload: " + ", ".join(missing))
+              dic = z.getinfo("assets/hunspell/ru_RU.dic")
+              print("Spelling payload OK: dic=%d bytes, native libs=%d" % (
+                  dic.file_size, len([n for n in names if n.endswith("libhunspell-editor.so")])))
+          PY
 
       - uses: actions/upload-artifact@v4
         with:

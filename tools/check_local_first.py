@@ -24,7 +24,16 @@ require('android.permission.INTERNET' not in manifest, 'Local-first app must not
 require('AndroidSpell.check(' not in all_js, 'Runtime JS must not call Yandex.Speller')
 require('AndroidDzenAI' not in all_js, 'Runtime JS must not contain the external AI article bridge')
 require(not (js_dir / '10-ai-dzen.js').exists(), 'External AI article checker must stay absent')
-require('AndroidSpell' not in main_activity, 'Native AndroidSpell bridge must be physically removed')
+require(not re.search(r'"AndroidSpell"', main_activity), 'Native Yandex AndroidSpell bridge must be physically removed')
+# Локальная орфография R2: движок и словарь внутри APK, без сети.
+require('"AndroidSpelling"' in main_activity and 'HunspellSpellingBridge' in main_activity, 'Local Hunspell spelling bridge must be present')
+require('HunspellSpellingEngine.java' in ' '.join(p.name for p in (root / 'app/src/main/java/ru/dzenprep/texteditor').glob('*.java')), 'Local Hunspell engine must exist')
+require((root / 'app/src/main/cpp/native_hunspell_editor.cpp').exists(), 'Native Hunspell JNI source must exist')
+require((root / 'tools/prepare_hunspell_assets.sh').exists(), 'Pinned dictionary preparation script must exist')
+engine_java = (root / 'app/src/main/java/ru/dzenprep/texteditor/HunspellSpellingEngine.java').read_text(encoding='utf-8')
+require('hunspell/ru_RU.aff' in engine_java and 'hunspell/ru_RU.dic' in engine_java, 'Dictionary assets must be read from the APK')
+require('abiFilters' in gradle, 'Native spelling must declare supported ABIs')
+require('http' not in (js_dir / '13-spelling.js').read_text(encoding='utf-8').replace('https://', ''), 'Spelling JS must not contain network calls')
 require('speller.yandex.net' not in main_activity, 'Yandex.Speller endpoint must be physically removed')
 require('HttpURLConnection' not in main_activity and 'java.net.' not in main_activity, 'Local-first MainActivity must not keep HTTP/networking code')
 require('Яндекс.Спеллер' not in html, 'Yandex.Speller UI must be physically removed')
@@ -58,7 +67,7 @@ require('function saveVersionSnapshot' in history, 'Version history must stay av
 version_code = re.search(r'versionCode\s+(\d+)', gradle)
 version_name = re.search(r"versionName\s+'([^']+)'", gradle)
 require(version_code and int(version_code.group(1)) >= 48, 'Local-first build must upgrade installed v1.10.8')
-require(version_name and version_name.group(1) == '1.11.0', 'Expected local-first versionName 1.11.0')
+require(version_name and version_name.group(1) == '1.12.0', 'Expected R2 versionName 1.12.0')
 
 if errors:
     raise SystemExit('\n'.join('FAIL: ' + x for x in errors))
