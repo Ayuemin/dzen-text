@@ -47,6 +47,7 @@ g++ -std=c++11 -O2 -DHUNSPELL_STATIC -DBUILDING_LIBHUNSPELL -DVERSION=\"1.7.2\" 
   "$TMP/src/src/hunspell/phonet.cxx" \
   "$TMP/src/src/hunspell/replist.cxx" \
   "$TMP/src/src/hunspell/suggestmgr.cxx" \
+  "$TMP/src/src/parsers/firstparser.cxx" \
   "$TMP/src/src/parsers/textparser.cxx" \
   "$TMP/src/src/parsers/htmlparser.cxx" \
   "$TMP/src/src/parsers/xmlparser.cxx" \
