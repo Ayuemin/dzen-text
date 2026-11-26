@@ -32,7 +32,8 @@ fi
 mkdir -p "$TMP/gen" "$(dirname "$OUT")"
 printf '/* generated for the corpus build; no autotools detection */\n' > "$TMP/gen/config.h"
 
-g++ -std=c++11 -O2 -DHUNSPELL_STATIC -DBUILDING_LIBHUNSPELL \
+# VERSION обычно задаётся configure; CLI печатает его в -vv.
+g++ -std=c++11 -O2 -DHUNSPELL_STATIC -DBUILDING_LIBHUNSPELL -DVERSION=\"1.7.2\" \
   -I"$TMP/gen" -I"$VENDOR" -I"$TMP/src/src/hunspell" \
   -o "$OUT" \
   "$TMP/src/src/tools/hunspell.cxx" \
