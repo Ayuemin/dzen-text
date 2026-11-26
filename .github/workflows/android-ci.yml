@@ -142,17 +142,16 @@ jobs:
       - name: Prepare pinned spelling assets
         run: bash tools/prepare_hunspell_assets.sh
 
-      - name: Build pinned Hunspell
+      - name: Build pinned Hunspell CLI
         run: |
-          cmake -S app/src/main/cpp/vendor/hunspell -B build/hunspell -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
-          cmake --build build/hunspell --parallel 2
-          ls -la build/hunspell/src/tools/hunspell
+          bash tools/build_hunspell_cli.sh build/hunspell-cli
+          ./build/hunspell-cli -vv 2>&1 | head -3 || true
 
       - name: Collect corpus words
         run: node tools/spell_collect_words.js build/corpus-words.json
 
       - name: Predict with pinned Hunspell
-        run: python3 tools/spell_predict.py --hunspell build/hunspell/src/tools/hunspell --dict app/src/main/assets/hunspell --words build/corpus-words.json --out build/spell-predictions.json
+        run: python3 tools/spell_predict.py --hunspell build/hunspell-cli --dict app/src/main/assets/hunspell --words build/corpus-words.json --out build/spell-predictions.json
 
       - name: Score spelling quality
         run: node tools/spell_quality.js --predictions build/spell-predictions.json --report build/spell-quality.json
