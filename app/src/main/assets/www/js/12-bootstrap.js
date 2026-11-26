@@ -1,8 +1,18 @@
 let localAnalysisTimer=null;
+let analysisDeferredForSize=false;
 function scheduleLocalAnalysis(){
   clearTimeout(localAnalysisTimer);
   const size=(editor.value||'').length;
-  const delay=size>160000?1000:size>80000?600:240;
+  // Очень большой текст не проверяется на каждое нажатие: полная проверка на
+  // 150+ тыс. знаков в UI-потоке даёт заметную задержку ввода. Автор видит
+  // состояние «большой текст — нажмите Проверить текст» и запускает проверку сам.
+  if(size>150000){
+    analysisDeferredForSize=true;
+    markAnalysisStale();
+    return;
+  }
+  analysisDeferredForSize=false;
+  const delay=size>80000?600:240;
   localAnalysisTimer=setTimeout(()=>{
     localAnalysisTimer=null;
     try{analyzeText()}catch(e){console.error(e)}
@@ -13,7 +23,7 @@ function bootstrapDzenText(){
   if(window.__dzenTextBootstrapped)return;
   window.__dzenTextBootstrapped=true;
 
-  document.title='Дзен Текст 1.11.0';
+  document.title='Дзен Текст 1.12.0';
   settings=loadSettings();
   userSynonyms=loadUserSynonyms();
   dzenRules=loadDzenRules();

@@ -131,3 +131,40 @@ jobs:
           path: |
             app/build/outputs/apk/debug/app-debug.apk
             app/build/outputs/apk/release/app-release-unsigned.apk
+
+  spell-quality:
+    # Качество орфографии считается настоящим Hunspell с закреплённым словарём.
+    # Пороги ТЗ: precision >= 95%, recall >= 90%, top-3 >= 85% на отложенной части.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Prepare pinned spelling assets
+        run: bash tools/prepare_hunspell_assets.sh
+
+      - name: Build pinned Hunspell
+        run: |
+          cmake -S app/src/main/cpp/vendor/hunspell -B build/hunspell -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF
+          cmake --build build/hunspell --parallel 2
+          ls -la build/hunspell/src/tools/hunspell
+
+      - name: Collect corpus words
+        run: node tools/spell_collect_words.js build/corpus-words.json
+
+      - name: Predict with pinned Hunspell
+        run: python3 tools/spell_predict.py --hunspell build/hunspell/src/tools/hunspell --dict app/src/main/assets/hunspell --words build/corpus-words.json --out build/spell-predictions.json
+
+      - name: Score spelling quality
+        run: node tools/spell_quality.js --predictions build/spell-predictions.json --report build/spell-quality.json
+
+      - name: Analysis benchmark (informational)
+        run: node tools/bench_analysis.js --json build/bench.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: spelling-quality-report
+          path: |
+            build/spell-quality.json
+            build/bench.json
+            build/spell-predictions.json

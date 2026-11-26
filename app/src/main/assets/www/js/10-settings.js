@@ -1,4 +1,4 @@
-function openSettings(){document.querySelectorAll('#settingsBackdrop details').forEach(d=>d.open=false);syncSettingsUI();updateDictStatus();updateDzenRulesStatus();renderCustomBackgrounds();document.getElementById('settingsBackdrop').classList.add('open');setTimeout(updateDictStatus,120)}
+function openSettings(){document.querySelectorAll('#settingsBackdrop details').forEach(d=>d.open=false);syncSettingsUI();updateDictStatus();updateDzenRulesStatus();renderCustomBackgrounds();if(typeof archiveStatusText==='function'){const box=document.getElementById('archiveStatus');if(box)box.textContent=archiveStatusText();}document.getElementById('settingsBackdrop').classList.add('open');setTimeout(updateDictStatus,120)}
 function closeSettings(){
   const backdrop=document.getElementById('settingsBackdrop');
   const active=document.activeElement;

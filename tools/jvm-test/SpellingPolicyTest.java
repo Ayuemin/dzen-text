@@ -70,7 +70,13 @@ public final class SpellingPolicyTest {
 
     private static void limitsBatchSize() {
         String[] many = new String[SpellingPolicy.MAX_BATCH_WORDS + 500];
-        for (int i = 0; i < many.length; i++) many[i] = "слово" + i;
+        String alphabet = "абвгдежзиклмнопрстуфхцчшщэюя";
+        for (int i = 0; i < many.length; i++) {
+            int a = i % alphabet.length();
+            int b = (i / alphabet.length()) % alphabet.length();
+            int c = (i / (alphabet.length() * alphabet.length())) % alphabet.length();
+            many[i] = "слово" + alphabet.charAt(a) + alphabet.charAt(b) + alphabet.charAt(c);
+        }
         List<String> words = SpellingPolicy.batchWords(Arrays.asList(many));
         check(words.size() == SpellingPolicy.MAX_BATCH_WORDS, "пакет ограничен сверху: " + words.size());
     }

@@ -1,0 +1,2585 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "m001",
+      "category": "typo",
+      "text": "стотья",
+      "expected": "error",
+      "replacements": [
+        "статья"
+      ],
+      "note": "неверная гласная: о вместо а"
+    },
+    {
+      "id": "m002",
+      "category": "typo",
+      "text": "ашипка",
+      "expected": "error",
+      "replacements": [
+        "ошибка"
+      ],
+      "note": "неверная гласная: а вместо о"
+    },
+    {
+      "id": "m003",
+      "category": "typo",
+      "text": "сабака",
+      "expected": "error",
+      "replacements": [
+        "собака"
+      ],
+      "note": "неверная гласная: а вместо о"
+    },
+    {
+      "id": "m004",
+      "category": "typo",
+      "text": "малоко",
+      "expected": "error",
+      "replacements": [
+        "молоко"
+      ],
+      "note": "неверная гласная: а вместо о"
+    },
+    {
+      "id": "m005",
+      "category": "typo",
+      "text": "харашо",
+      "expected": "error",
+      "replacements": [
+        "хорошо"
+      ],
+      "note": "неверные гласные в корне"
+    },
+    {
+      "id": "m006",
+      "category": "typo",
+      "text": "карова",
+      "expected": "error",
+      "replacements": [
+        "корова"
+      ],
+      "note": "неверная гласная: а вместо о"
+    },
+    {
+      "id": "m007",
+      "category": "typo",
+      "text": "вакзал",
+      "expected": "error",
+      "replacements": [
+        "вокзал"
+      ],
+      "note": "неверная гласная: а вместо о"
+    },
+    {
+      "id": "m008",
+      "category": "typo",
+      "text": "гатова",
+      "expected": "error",
+      "replacements": [
+        "готова"
+      ],
+      "note": "неверная гласная: а вместо о"
+    },
+    {
+      "id": "m009",
+      "category": "typo",
+      "text": "канешно",
+      "expected": "error",
+      "replacements": [
+        "конечно"
+      ],
+      "note": "неверные гласные и согласная"
+    },
+    {
+      "id": "m010",
+      "category": "typo",
+      "text": "девочька",
+      "expected": "error",
+      "replacements": [
+        "девочка"
+      ],
+      "note": "лишний мягкий знак"
+    },
+    {
+      "id": "m011",
+      "category": "typo",
+      "text": "малчик",
+      "expected": "error",
+      "replacements": [
+        "мальчик"
+      ],
+      "note": "пропущен мягкий знак"
+    },
+    {
+      "id": "m012",
+      "category": "typo",
+      "text": "сонце",
+      "expected": "error",
+      "replacements": [
+        "солнце"
+      ],
+      "note": "пропущена согласная л"
+    },
+    {
+      "id": "m013",
+      "category": "typo",
+      "text": "серце",
+      "expected": "error",
+      "replacements": [
+        "сердце"
+      ],
+      "note": "пропущена согласная д"
+    },
+    {
+      "id": "m014",
+      "category": "typo",
+      "text": "позно",
+      "expected": "error",
+      "replacements": [
+        "поздно"
+      ],
+      "note": "пропущена согласная д"
+    },
+    {
+      "id": "m015",
+      "category": "typo",
+      "text": "здраствуй",
+      "expected": "error",
+      "replacements": [
+        "здравствуй"
+      ],
+      "note": "пропущена согласная в"
+    },
+    {
+      "id": "m016",
+      "category": "typo",
+      "text": "чуство",
+      "expected": "error",
+      "replacements": [
+        "чувство"
+      ],
+      "note": "пропущена согласная в"
+    },
+    {
+      "id": "m017",
+      "category": "typo",
+      "text": "лесница",
+      "expected": "error",
+      "replacements": [
+        "лестница"
+      ],
+      "note": "пропущена согласная т"
+    },
+    {
+      "id": "m018",
+      "category": "typo",
+      "text": "агенство",
+      "expected": "error",
+      "replacements": [
+        "агентство"
+      ],
+      "note": "пропущена согласная т"
+    },
+    {
+      "id": "m019",
+      "category": "typo",
+      "text": "програмист",
+      "expected": "error",
+      "replacements": [
+        "программист"
+      ],
+      "note": "пропущена согласная м"
+    },
+    {
+      "id": "m020",
+      "category": "typo",
+      "text": "каридор",
+      "expected": "error",
+      "replacements": [
+        "коридор"
+      ],
+      "note": "неверная гласная: а вместо о"
+    },
+    {
+      "id": "m021",
+      "category": "typo",
+      "text": "територия",
+      "expected": "error",
+      "replacements": [
+        "территория"
+      ],
+      "note": "пропущена согласная р"
+    },
+    {
+      "id": "m022",
+      "category": "typo",
+      "text": "колега",
+      "expected": "error",
+      "replacements": [
+        "коллега"
+      ],
+      "note": "пропущена согласная л"
+    },
+    {
+      "id": "m023",
+      "category": "typo",
+      "text": "субота",
+      "expected": "error",
+      "replacements": [
+        "суббота"
+      ],
+      "note": "пропущена согласная б"
+    },
+    {
+      "id": "m024",
+      "category": "typo",
+      "text": "акуратно",
+      "expected": "error",
+      "replacements": [
+        "аккуратно"
+      ],
+      "note": "пропущена согласная к"
+    },
+    {
+      "id": "m025",
+      "category": "typo",
+      "text": "илюстрация",
+      "expected": "error",
+      "replacements": [
+        "иллюстрация"
+      ],
+      "note": "пропущена согласная л"
+    },
+    {
+      "id": "m026",
+      "category": "typo",
+      "text": "коментарий",
+      "expected": "error",
+      "replacements": [
+        "комментарий"
+      ],
+      "note": "пропущена согласная м"
+    },
+    {
+      "id": "m027",
+      "category": "typo",
+      "text": "професия",
+      "expected": "error",
+      "replacements": [
+        "профессия"
+      ],
+      "note": "пропущена согласная с"
+    },
+    {
+      "id": "m028",
+      "category": "typo",
+      "text": "искуство",
+      "expected": "error",
+      "replacements": [
+        "искусство"
+      ],
+      "note": "пропущена согласная с"
+    },
+    {
+      "id": "m029",
+      "category": "typo",
+      "text": "колличество",
+      "expected": "error",
+      "replacements": [
+        "количество"
+      ],
+      "note": "лишняя согласная л"
+    },
+    {
+      "id": "m030",
+      "category": "typo",
+      "text": "учавствовать",
+      "expected": "error",
+      "replacements": [
+        "участвовать"
+      ],
+      "note": "лишняя гласная в"
+    },
+    {
+      "id": "m031",
+      "category": "typo",
+      "text": "чуствовать",
+      "expected": "error",
+      "replacements": [
+        "чувствовать"
+      ],
+      "note": "пропущена согласная в"
+    },
+    {
+      "id": "m032",
+      "category": "typo",
+      "text": "празник",
+      "expected": "error",
+      "replacements": [
+        "праздник"
+      ],
+      "note": "пропущена согласная д"
+    },
+    {
+      "id": "m033",
+      "category": "typo",
+      "text": "опастный",
+      "expected": "error",
+      "replacements": [
+        "опасный"
+      ],
+      "note": "лишняя согласная т"
+    },
+    {
+      "id": "m034",
+      "category": "typo",
+      "text": "вкустный",
+      "expected": "error",
+      "replacements": [
+        "вкусный"
+      ],
+      "note": "лишняя согласная т"
+    },
+    {
+      "id": "m035",
+      "category": "typo",
+      "text": "интерестный",
+      "expected": "error",
+      "replacements": [
+        "интересный"
+      ],
+      "note": "лишняя согласная т"
+    },
+    {
+      "id": "m036",
+      "category": "typo",
+      "text": "прекрастный",
+      "expected": "error",
+      "replacements": [
+        "прекрасный"
+      ],
+      "note": "лишняя согласная т"
+    },
+    {
+      "id": "m037",
+      "category": "typo",
+      "text": "ужастный",
+      "expected": "error",
+      "replacements": [
+        "ужасный"
+      ],
+      "note": "лишняя согласная т"
+    },
+    {
+      "id": "m038",
+      "category": "typo",
+      "text": "напрастно",
+      "expected": "error",
+      "replacements": [
+        "напрасно"
+      ],
+      "note": "лишняя согласная т"
+    },
+    {
+      "id": "m039",
+      "category": "typo",
+      "text": "вокрук",
+      "expected": "error",
+      "replacements": [
+        "вокруг"
+      ],
+      "note": "неверная согласная: к вместо г"
+    },
+    {
+      "id": "m040",
+      "category": "typo",
+      "text": "вдрук",
+      "expected": "error",
+      "replacements": [
+        "вдруг"
+      ],
+      "note": "неверная согласная: к вместо г"
+    },
+    {
+      "id": "m041",
+      "category": "typo",
+      "text": "друк",
+      "expected": "error",
+      "replacements": [
+        "друг"
+      ],
+      "note": "неверная согласная: к вместо г"
+    },
+    {
+      "id": "m042",
+      "category": "typo",
+      "text": "лехко",
+      "expected": "error",
+      "replacements": [
+        "легко"
+      ],
+      "note": "неверная согласная: х вместо г"
+    },
+    {
+      "id": "m043",
+      "category": "typo",
+      "text": "мяхко",
+      "expected": "error",
+      "replacements": [
+        "мягко"
+      ],
+      "note": "неверная согласная: х вместо г"
+    },
+    {
+      "id": "m044",
+      "category": "typo",
+      "text": "снек",
+      "expected": "error",
+      "replacements": [
+        "снег"
+      ],
+      "note": "неверная согласная: к вместо г"
+    },
+    {
+      "id": "m045",
+      "category": "typo",
+      "text": "берек",
+      "expected": "error",
+      "replacements": [
+        "берег"
+      ],
+      "note": "неверная согласная: к вместо г"
+    },
+    {
+      "id": "m046",
+      "category": "typo",
+      "text": "севодня",
+      "expected": "error",
+      "replacements": [
+        "сегодня"
+      ],
+      "note": "пропуск г и неверная гласная"
+    },
+    {
+      "id": "m047",
+      "category": "typo",
+      "text": "типерь",
+      "expected": "error",
+      "replacements": [
+        "теперь"
+      ],
+      "note": "неверная гласная: и вместо е"
+    },
+    {
+      "id": "m048",
+      "category": "typo",
+      "text": "всигда",
+      "expected": "error",
+      "replacements": [
+        "всегда"
+      ],
+      "note": "неверная гласная: и вместо е"
+    },
+    {
+      "id": "m049",
+      "category": "typo",
+      "text": "нечиго",
+      "expected": "error",
+      "replacements": [
+        "ничего"
+      ],
+      "note": "неверная гласная: е вместо и"
+    },
+    {
+      "id": "m050",
+      "category": "typo",
+      "text": "челавек",
+      "expected": "error",
+      "replacements": [
+        "человек"
+      ],
+      "note": "неверная гласная: а вместо о"
+    },
+    {
+      "id": "m051",
+      "category": "typo",
+      "text": "женшина",
+      "expected": "error",
+      "replacements": [
+        "женщина"
+      ],
+      "note": "неверная согласная: ш вместо щ"
+    },
+    {
+      "id": "m052",
+      "category": "typo",
+      "text": "мущина",
+      "expected": "error",
+      "replacements": [
+        "мужчина"
+      ],
+      "note": "пропущена согласная ж"
+    },
+    {
+      "id": "m053",
+      "category": "typo",
+      "text": "товарищь",
+      "expected": "error",
+      "replacements": [
+        "товарищ"
+      ],
+      "note": "лишний мягкий знак"
+    },
+    {
+      "id": "m054",
+      "category": "typo",
+      "text": "помощ",
+      "expected": "error",
+      "replacements": [
+        "помощь"
+      ],
+      "note": "пропущен мягкий знак"
+    },
+    {
+      "id": "m055",
+      "category": "typo",
+      "text": "ноч",
+      "expected": "error",
+      "replacements": [
+        "ночь"
+      ],
+      "note": "пропущен мягкий знак"
+    },
+    {
+      "id": "m056",
+      "category": "typo",
+      "text": "мыш",
+      "expected": "error",
+      "replacements": [
+        "мышь"
+      ],
+      "note": "пропущен мягкий знак"
+    },
+    {
+      "id": "m057",
+      "category": "typo",
+      "text": "врачь",
+      "expected": "error",
+      "replacements": [
+        "врач"
+      ],
+      "note": "лишний мягкий знак"
+    },
+    {
+      "id": "m058",
+      "category": "typo",
+      "text": "плащь",
+      "expected": "error",
+      "replacements": [
+        "плащ"
+      ],
+      "note": "лишний мягкий знак"
+    },
+    {
+      "id": "m059",
+      "category": "typo",
+      "text": "борщь",
+      "expected": "error",
+      "replacements": [
+        "борщ"
+      ],
+      "note": "лишний мягкий знак"
+    },
+    {
+      "id": "m060",
+      "category": "typo",
+      "text": "камен",
+      "expected": "error",
+      "replacements": [
+        "камень"
+      ],
+      "note": "пропущен мягкий знак"
+    },
+    {
+      "id": "m061",
+      "category": "typo",
+      "text": "призедент",
+      "expected": "error",
+      "replacements": [
+        "президент"
+      ],
+      "note": "перестановка букв и гласная"
+    },
+    {
+      "id": "m062",
+      "category": "typo",
+      "text": "пожалуста",
+      "expected": "error",
+      "replacements": [
+        "пожалуйста"
+      ],
+      "note": "пропущена буква й"
+    },
+    {
+      "id": "m063",
+      "category": "typo",
+      "text": "извените",
+      "expected": "error",
+      "replacements": [
+        "извините"
+      ],
+      "note": "неверная гласная: е вместо и"
+    },
+    {
+      "id": "m064",
+      "category": "typo",
+      "text": "спосибо",
+      "expected": "error",
+      "replacements": [
+        "спасибо"
+      ],
+      "note": "неверная гласная: о вместо а"
+    },
+    {
+      "id": "m065",
+      "category": "typo",
+      "text": "конечьно",
+      "expected": "error",
+      "replacements": [
+        "конечно"
+      ],
+      "note": "лишний мягкий знак"
+    },
+    {
+      "id": "m066",
+      "category": "typo",
+      "text": "скушно",
+      "expected": "error",
+      "replacements": [
+        "скучно"
+      ],
+      "note": "неверная согласная: ш вместо ч"
+    },
+    {
+      "id": "m067",
+      "category": "typo",
+      "text": "яишница",
+      "expected": "error",
+      "replacements": [
+        "яичница"
+      ],
+      "note": "неверная согласная: ш вместо ч"
+    },
+    {
+      "id": "m068",
+      "category": "typo",
+      "text": "булошная",
+      "expected": "error",
+      "replacements": [
+        "булочная"
+      ],
+      "note": "неверная согласная: ш вместо ч"
+    },
+    {
+      "id": "m069",
+      "category": "typo",
+      "text": "нарошно",
+      "expected": "error",
+      "replacements": [
+        "нарочно"
+      ],
+      "note": "неверная согласная: ш вместо ч"
+    },
+    {
+      "id": "m070",
+      "category": "typo",
+      "text": "горчишник",
+      "expected": "error",
+      "replacements": [
+        "горчичник"
+      ],
+      "note": "неверная согласная: ш вместо ч"
+    },
+    {
+      "id": "m071",
+      "category": "correct",
+      "text": "амбивалентность",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: двойственность"
+    },
+    {
+      "id": "m072",
+      "category": "correct",
+      "text": "апробация",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: официальное одобрение"
+    },
+    {
+      "id": "m073",
+      "category": "correct",
+      "text": "безапелляционный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: без возражений"
+    },
+    {
+      "id": "m074",
+      "category": "correct",
+      "text": "гипотетический",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: предположительный"
+    },
+    {
+      "id": "m075",
+      "category": "correct",
+      "text": "декларативный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: описательный"
+    },
+    {
+      "id": "m076",
+      "category": "correct",
+      "text": "деструктивный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: разрушительный"
+    },
+    {
+      "id": "m077",
+      "category": "correct",
+      "text": "индифферентный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: безразличный"
+    },
+    {
+      "id": "m078",
+      "category": "correct",
+      "text": "инерционный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "техническое: от инерции"
+    },
+    {
+      "id": "m079",
+      "category": "correct",
+      "text": "катаклизм",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: разрушительный перелом"
+    },
+    {
+      "id": "m080",
+      "category": "correct",
+      "text": "конгломерат",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: механическое соединение"
+    },
+    {
+      "id": "m081",
+      "category": "correct",
+      "text": "конъюнктура",
+      "expected": "correct",
+      "replacements": [],
+      "note": "экономическое: обстановка на рынке"
+    },
+    {
+      "id": "m082",
+      "category": "correct",
+      "text": "лаконичный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: краткий и точный"
+    },
+    {
+      "id": "m083",
+      "category": "correct",
+      "text": "легитимный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "юридическое: законный"
+    },
+    {
+      "id": "m084",
+      "category": "correct",
+      "text": "маргинальный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: пограничный"
+    },
+    {
+      "id": "m085",
+      "category": "correct",
+      "text": "нивелировать",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: сглаживать различия"
+    },
+    {
+      "id": "m086",
+      "category": "correct",
+      "text": "номинальный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: только названный"
+    },
+    {
+      "id": "m087",
+      "category": "correct",
+      "text": "обструкция",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: намеренный срыв"
+    },
+    {
+      "id": "m088",
+      "category": "correct",
+      "text": "парадигма",
+      "expected": "correct",
+      "replacements": [],
+      "note": "научное: образец, схема"
+    },
+    {
+      "id": "m089",
+      "category": "correct",
+      "text": "перманентный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: постоянный"
+    },
+    {
+      "id": "m090",
+      "category": "correct",
+      "text": "превалировать",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: преобладать"
+    },
+    {
+      "id": "m091",
+      "category": "correct",
+      "text": "прерогатива",
+      "expected": "correct",
+      "replacements": [],
+      "note": "юридическое: исключительное право"
+    },
+    {
+      "id": "m092",
+      "category": "correct",
+      "text": "ретроспектива",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: взгляд в прошлое"
+    },
+    {
+      "id": "m093",
+      "category": "correct",
+      "text": "сакральный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: священный"
+    },
+    {
+      "id": "m094",
+      "category": "correct",
+      "text": "синергия",
+      "expected": "correct",
+      "replacements": [],
+      "note": "научное: совместное действие"
+    },
+    {
+      "id": "m095",
+      "category": "correct",
+      "text": "скептицизм",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: сомнение"
+    },
+    {
+      "id": "m096",
+      "category": "correct",
+      "text": "суверенитет",
+      "expected": "correct",
+      "replacements": [],
+      "note": "юридическое: независимость"
+    },
+    {
+      "id": "m097",
+      "category": "correct",
+      "text": "тождественный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "научное: полностью равный"
+    },
+    {
+      "id": "m098",
+      "category": "correct",
+      "text": "тривиальный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: обыденный"
+    },
+    {
+      "id": "m099",
+      "category": "correct",
+      "text": "эквивалент",
+      "expected": "correct",
+      "replacements": [],
+      "note": "научное: равнозначный предмет"
+    },
+    {
+      "id": "m100",
+      "category": "correct",
+      "text": "эксцентричный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: чудаковатый"
+    },
+    {
+      "id": "m101",
+      "category": "correct",
+      "text": "эскалация",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: усиление"
+    },
+    {
+      "id": "m102",
+      "category": "correct",
+      "text": "эфемерный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: призрачный, недолговечный"
+    },
+    {
+      "id": "m103",
+      "category": "correct",
+      "text": "юрисдикция",
+      "expected": "correct",
+      "replacements": [],
+      "note": "юридическое: пределы полномочий"
+    },
+    {
+      "id": "m104",
+      "category": "correct",
+      "text": "аскетичный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: строгий в быту"
+    },
+    {
+      "id": "m105",
+      "category": "correct",
+      "text": "аутентичный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: подлинный"
+    },
+    {
+      "id": "m106",
+      "category": "correct",
+      "text": "дилемма",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: выбор из двух"
+    },
+    {
+      "id": "m107",
+      "category": "correct",
+      "text": "дискредитировать",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: подрывать доверие"
+    },
+    {
+      "id": "m108",
+      "category": "correct",
+      "text": "идентичный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: полностью совпадающий"
+    },
+    {
+      "id": "m109",
+      "category": "correct",
+      "text": "имманентный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "философское: внутренне присущий"
+    },
+    {
+      "id": "m110",
+      "category": "correct",
+      "text": "императивный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "юридическое: повелительный"
+    },
+    {
+      "id": "m111",
+      "category": "correct",
+      "text": "компрометировать",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: порочить"
+    },
+    {
+      "id": "m112",
+      "category": "correct",
+      "text": "консервативный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: охранительный"
+    },
+    {
+      "id": "m113",
+      "category": "correct",
+      "text": "коррелировать",
+      "expected": "correct",
+      "replacements": [],
+      "note": "научное: быть взаимосвязанным"
+    },
+    {
+      "id": "m114",
+      "category": "correct",
+      "text": "кумулятивный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "научное: накопительный"
+    },
+    {
+      "id": "m115",
+      "category": "correct",
+      "text": "манифестация",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: массовое выступление"
+    },
+    {
+      "id": "m116",
+      "category": "correct",
+      "text": "нигилизм",
+      "expected": "correct",
+      "replacements": [],
+      "note": "философское: отрицание ценностей"
+    },
+    {
+      "id": "m117",
+      "category": "correct",
+      "text": "облигация",
+      "expected": "correct",
+      "replacements": [],
+      "note": "финансовое: долговая бумага"
+    },
+    {
+      "id": "m118",
+      "category": "correct",
+      "text": "ортодоксальный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: строго следующий учению"
+    },
+    {
+      "id": "m119",
+      "category": "correct",
+      "text": "паритет",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: равенство сторон"
+    },
+    {
+      "id": "m120",
+      "category": "correct",
+      "text": "прагматизм",
+      "expected": "correct",
+      "replacements": [],
+      "note": "философское: опора на практику"
+    },
+    {
+      "id": "m121",
+      "category": "correct",
+      "text": "превентивный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: предупреждающий"
+    },
+    {
+      "id": "m122",
+      "category": "correct",
+      "text": "прецедент",
+      "expected": "correct",
+      "replacements": [],
+      "note": "юридическое: случай-образец"
+    },
+    {
+      "id": "m123",
+      "category": "correct",
+      "text": "пролонгация",
+      "expected": "correct",
+      "replacements": [],
+      "note": "юридическое: продление срока"
+    },
+    {
+      "id": "m124",
+      "category": "correct",
+      "text": "радикальный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: решительный"
+    },
+    {
+      "id": "m125",
+      "category": "correct",
+      "text": "референдум",
+      "expected": "correct",
+      "replacements": [],
+      "note": "юридическое: всенародный опрос"
+    },
+    {
+      "id": "m126",
+      "category": "correct",
+      "text": "сепаратный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: отдельный"
+    },
+    {
+      "id": "m127",
+      "category": "correct",
+      "text": "стагнация",
+      "expected": "correct",
+      "replacements": [],
+      "note": "экономическое: застой"
+    },
+    {
+      "id": "m128",
+      "category": "correct",
+      "text": "тенденциозный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: пристрастный"
+    },
+    {
+      "id": "m129",
+      "category": "correct",
+      "text": "утилитарный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: узкопрактический"
+    },
+    {
+      "id": "m130",
+      "category": "correct",
+      "text": "факультативный",
+      "expected": "correct",
+      "replacements": [],
+      "note": "книжное: необязательный"
+    },
+    {
+      "id": "m131",
+      "category": "proper-name",
+      "text": "Москва",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m132",
+      "category": "proper-name",
+      "text": "Санкт-Петербург",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, дефисное написание"
+    },
+    {
+      "id": "m133",
+      "category": "proper-name",
+      "text": "Новосибирск",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m134",
+      "category": "proper-name",
+      "text": "Екатеринбург",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m135",
+      "category": "proper-name",
+      "text": "Владивосток",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m136",
+      "category": "proper-name",
+      "text": "Красноярск",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m137",
+      "category": "proper-name",
+      "text": "Иркутск",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m138",
+      "category": "proper-name",
+      "text": "Казань",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m139",
+      "category": "proper-name",
+      "text": "Омск",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m140",
+      "category": "proper-name",
+      "text": "Тюмень",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m141",
+      "category": "proper-name",
+      "text": "Псков",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m142",
+      "category": "proper-name",
+      "text": "Тула",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m143",
+      "category": "proper-name",
+      "text": "Курск",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m144",
+      "category": "proper-name",
+      "text": "Тверь",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m145",
+      "category": "proper-name",
+      "text": "Ярославль",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m146",
+      "category": "proper-name",
+      "text": "Архангельск",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m147",
+      "category": "proper-name",
+      "text": "Мурманск",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m148",
+      "category": "proper-name",
+      "text": "Вологда",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m149",
+      "category": "proper-name",
+      "text": "Смоленск",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m150",
+      "category": "proper-name",
+      "text": "Воронеж",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m151",
+      "category": "proper-name",
+      "text": "Саратов",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m152",
+      "category": "proper-name",
+      "text": "Пермь",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m153",
+      "category": "proper-name",
+      "text": "Челябинск",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m154",
+      "category": "proper-name",
+      "text": "Барнаул",
+      "expected": "correct",
+      "replacements": [],
+      "note": "город, словарное написание"
+    },
+    {
+      "id": "m155",
+      "category": "proper-name",
+      "text": "Газпром",
+      "expected": "correct",
+      "replacements": [],
+      "note": "бренд, словарное написание"
+    },
+    {
+      "id": "m156",
+      "category": "proper-name",
+      "text": "Сбербанк",
+      "expected": "correct",
+      "replacements": [],
+      "note": "бренд, словарное написание"
+    },
+    {
+      "id": "m157",
+      "category": "proper-name",
+      "text": "Аэрофлот",
+      "expected": "correct",
+      "replacements": [],
+      "note": "бренд, словарное написание"
+    },
+    {
+      "id": "m158",
+      "category": "proper-name",
+      "text": "Александр",
+      "expected": "correct",
+      "replacements": [],
+      "note": "личное имя, словарное написание"
+    },
+    {
+      "id": "m159",
+      "category": "proper-name",
+      "text": "Екатерина",
+      "expected": "correct",
+      "replacements": [],
+      "note": "личное имя, словарное написание"
+    },
+    {
+      "id": "m160",
+      "category": "proper-name",
+      "text": "Дмитрий",
+      "expected": "correct",
+      "replacements": [],
+      "note": "личное имя, словарное написание"
+    },
+    {
+      "id": "m161",
+      "category": "term",
+      "text": "скрипт",
+      "expected": "correct",
+      "replacements": [],
+      "note": "программный файл-сценарий"
+    },
+    {
+      "id": "m162",
+      "category": "term",
+      "text": "компилятор",
+      "expected": "correct",
+      "replacements": [],
+      "note": "переводит код в машинный"
+    },
+    {
+      "id": "m163",
+      "category": "term",
+      "text": "интерфейс",
+      "expected": "correct",
+      "replacements": [],
+      "note": "способ взаимодействия"
+    },
+    {
+      "id": "m164",
+      "category": "term",
+      "text": "сервер",
+      "expected": "correct",
+      "replacements": [],
+      "note": "узел, отдающий данные"
+    },
+    {
+      "id": "m165",
+      "category": "term",
+      "text": "браузер",
+      "expected": "correct",
+      "replacements": [],
+      "note": "программа для веб-страниц"
+    },
+    {
+      "id": "m166",
+      "category": "term",
+      "text": "драйвер",
+      "expected": "correct",
+      "replacements": [],
+      "note": "программа для устройства"
+    },
+    {
+      "id": "m167",
+      "category": "term",
+      "text": "пиксель",
+      "expected": "correct",
+      "replacements": [],
+      "note": "минимальная точка экрана"
+    },
+    {
+      "id": "m168",
+      "category": "term",
+      "text": "модем",
+      "expected": "correct",
+      "replacements": [],
+      "note": "устройство связи по линии"
+    },
+    {
+      "id": "m169",
+      "category": "term",
+      "text": "процессор",
+      "expected": "correct",
+      "replacements": [],
+      "note": "основная микросхема"
+    },
+    {
+      "id": "m170",
+      "category": "term",
+      "text": "монитор",
+      "expected": "correct",
+      "replacements": [],
+      "note": "устройство вывода"
+    },
+    {
+      "id": "m171",
+      "category": "term",
+      "text": "клавиатура",
+      "expected": "correct",
+      "replacements": [],
+      "note": "устройство ввода"
+    },
+    {
+      "id": "m172",
+      "category": "term",
+      "text": "курсор",
+      "expected": "correct",
+      "replacements": [],
+      "note": "указатель на экране"
+    },
+    {
+      "id": "m173",
+      "category": "term",
+      "text": "файл",
+      "expected": "correct",
+      "replacements": [],
+      "note": "именованный набор данных"
+    },
+    {
+      "id": "m174",
+      "category": "term",
+      "text": "архив",
+      "expected": "correct",
+      "replacements": [],
+      "note": "сжатый набор файлов"
+    },
+    {
+      "id": "m175",
+      "category": "term",
+      "text": "кодек",
+      "expected": "correct",
+      "replacements": [],
+      "note": "алгоритм сжатия"
+    },
+    {
+      "id": "m176",
+      "category": "term",
+      "text": "протокол",
+      "expected": "correct",
+      "replacements": [],
+      "note": "правила обмена данными"
+    },
+    {
+      "id": "m177",
+      "category": "term",
+      "text": "терминал",
+      "expected": "correct",
+      "replacements": [],
+      "note": "окно командной строки"
+    },
+    {
+      "id": "m178",
+      "category": "term",
+      "text": "отладка",
+      "expected": "correct",
+      "replacements": [],
+      "note": "поиск ошибок в коде"
+    },
+    {
+      "id": "m179",
+      "category": "term",
+      "text": "отладчик",
+      "expected": "correct",
+      "replacements": [],
+      "note": "инструмент поиска ошибок"
+    },
+    {
+      "id": "m180",
+      "category": "term",
+      "text": "массив",
+      "expected": "correct",
+      "replacements": [],
+      "note": "набор однотипных значений"
+    },
+    {
+      "id": "m181",
+      "category": "term",
+      "text": "итерация",
+      "expected": "correct",
+      "replacements": [],
+      "note": "один шаг цикла"
+    },
+    {
+      "id": "m182",
+      "category": "term",
+      "text": "рекурсия",
+      "expected": "correct",
+      "replacements": [],
+      "note": "вызов функцией себя"
+    },
+    {
+      "id": "m183",
+      "category": "term",
+      "text": "шифрование",
+      "expected": "correct",
+      "replacements": [],
+      "note": "защита данных кодом"
+    },
+    {
+      "id": "m184",
+      "category": "term",
+      "text": "хостинг",
+      "expected": "correct",
+      "replacements": [],
+      "note": "размещение сайта"
+    },
+    {
+      "id": "m185",
+      "category": "term",
+      "text": "трафик",
+      "expected": "correct",
+      "replacements": [],
+      "note": "объём переданных данных"
+    },
+    {
+      "id": "m186",
+      "category": "term",
+      "text": "логин",
+      "expected": "correct",
+      "replacements": [],
+      "note": "имя для входа"
+    },
+    {
+      "id": "m187",
+      "category": "term",
+      "text": "брандмауэр",
+      "expected": "correct",
+      "replacements": [],
+      "note": "фильтр сетевого доступа"
+    },
+    {
+      "id": "m188",
+      "category": "term",
+      "text": "гаджет",
+      "expected": "correct",
+      "replacements": [],
+      "note": "небольшое устройство"
+    },
+    {
+      "id": "m189",
+      "category": "term",
+      "text": "дефолт",
+      "expected": "correct",
+      "replacements": [],
+      "note": "значение по умолчанию"
+    },
+    {
+      "id": "m190",
+      "category": "term",
+      "text": "алгоритм",
+      "expected": "correct",
+      "replacements": [],
+      "note": "конечная последовательность шагов"
+    },
+    {
+      "id": "m191",
+      "category": "yo",
+      "text": "ёлка",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё в корне, словарная форма"
+    },
+    {
+      "id": "m192",
+      "category": "yo",
+      "text": "мёд",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в корне"
+    },
+    {
+      "id": "m193",
+      "category": "yo",
+      "text": "лёд",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в корне"
+    },
+    {
+      "id": "m194",
+      "category": "yo",
+      "text": "пёс",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в корне"
+    },
+    {
+      "id": "m195",
+      "category": "yo",
+      "text": "клён",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в корне"
+    },
+    {
+      "id": "m196",
+      "category": "yo",
+      "text": "лён",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в корне"
+    },
+    {
+      "id": "m197",
+      "category": "yo",
+      "text": "ковёр",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в суффиксе"
+    },
+    {
+      "id": "m198",
+      "category": "yo",
+      "text": "актёр",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в суффиксе"
+    },
+    {
+      "id": "m199",
+      "category": "yo",
+      "text": "шофёр",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в суффиксе"
+    },
+    {
+      "id": "m200",
+      "category": "yo",
+      "text": "приём",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё на месте старого ь"
+    },
+    {
+      "id": "m201",
+      "category": "yo",
+      "text": "подъём",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё на месте старого ь"
+    },
+    {
+      "id": "m202",
+      "category": "yo",
+      "text": "ёмкость",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё в начале слова"
+    },
+    {
+      "id": "m203",
+      "category": "yo",
+      "text": "ёрш",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё в начале слова"
+    },
+    {
+      "id": "m204",
+      "category": "yo",
+      "text": "тётя",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в корне"
+    },
+    {
+      "id": "m205",
+      "category": "yo",
+      "text": "свёкла",
+      "expected": "correct",
+      "replacements": [],
+      "note": "норма с ё, иначе ошибка"
+    },
+    {
+      "id": "m206",
+      "category": "yo",
+      "text": "щётка",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в корне"
+    },
+    {
+      "id": "m207",
+      "category": "yo",
+      "text": "шёпот",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в корне"
+    },
+    {
+      "id": "m208",
+      "category": "yo",
+      "text": "шёлк",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в корне"
+    },
+    {
+      "id": "m209",
+      "category": "yo",
+      "text": "жёлудь",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в корне"
+    },
+    {
+      "id": "m210",
+      "category": "yo",
+      "text": "чёрт",
+      "expected": "correct",
+      "replacements": [],
+      "note": "ё под ударением в корне"
+    },
+    {
+      "id": "m211",
+      "category": "yo",
+      "text": "еще",
+      "expected": "error",
+      "replacements": [
+        "ещё"
+      ],
+      "note": "строгий режим «ё»: норма — с ё"
+    },
+    {
+      "id": "m212",
+      "category": "yo",
+      "text": "идешь",
+      "expected": "error",
+      "replacements": [
+        "идёшь"
+      ],
+      "note": "строгий режим «ё»: норма — с ё"
+    },
+    {
+      "id": "m213",
+      "category": "yo",
+      "text": "берешь",
+      "expected": "error",
+      "replacements": [
+        "берёшь"
+      ],
+      "note": "строгий режим «ё»: норма — с ё"
+    },
+    {
+      "id": "m214",
+      "category": "yo",
+      "text": "несешь",
+      "expected": "error",
+      "replacements": [
+        "несёшь"
+      ],
+      "note": "строгий режим «ё»: норма — с ё"
+    },
+    {
+      "id": "m215",
+      "category": "yo",
+      "text": "черный",
+      "expected": "error",
+      "replacements": [
+        "чёрный"
+      ],
+      "note": "строгий режим «ё»: норма — с ё"
+    },
+    {
+      "id": "m216",
+      "category": "yo",
+      "text": "желтый",
+      "expected": "error",
+      "replacements": [
+        "жёлтый"
+      ],
+      "note": "строгий режим «ё»: норма — с ё"
+    },
+    {
+      "id": "m217",
+      "category": "yo",
+      "text": "решетка",
+      "expected": "error",
+      "replacements": [
+        "решётка"
+      ],
+      "note": "строгий режим «ё»: норма — с ё"
+    },
+    {
+      "id": "m218",
+      "category": "yo",
+      "text": "счет",
+      "expected": "error",
+      "replacements": [
+        "счёт"
+      ],
+      "note": "строгий режим «ё»: норма — с ё"
+    },
+    {
+      "id": "m219",
+      "category": "yo",
+      "text": "летчик",
+      "expected": "error",
+      "replacements": [
+        "лётчик"
+      ],
+      "note": "строгий режим «ё»: норма — с ё"
+    },
+    {
+      "id": "m220",
+      "category": "yo",
+      "text": "акушер",
+      "expected": "error",
+      "replacements": [
+        "акушёр"
+      ],
+      "note": "строгий режим «ё»: норма — с ё"
+    },
+    {
+      "id": "m221",
+      "category": "command",
+      "text": "npm install",
+      "expected": "correct",
+      "replacements": [],
+      "note": "латиница: политика не проверяет"
+    },
+    {
+      "id": "m222",
+      "category": "command",
+      "text": "git commit",
+      "expected": "correct",
+      "replacements": [],
+      "note": "латиница: политика не проверяет"
+    },
+    {
+      "id": "m223",
+      "category": "command",
+      "text": "docker compose up",
+      "expected": "correct",
+      "replacements": [],
+      "note": "латиница: политика не проверяет"
+    },
+    {
+      "id": "m224",
+      "category": "command",
+      "text": "python3 --version",
+      "expected": "correct",
+      "replacements": [],
+      "note": "латиница и цифры: не проверяется"
+    },
+    {
+      "id": "m225",
+      "category": "command",
+      "text": "Android 14",
+      "expected": "correct",
+      "replacements": [],
+      "note": "латиница и цифры: не проверяется"
+    },
+    {
+      "id": "m226",
+      "category": "command",
+      "text": "iPhone 15",
+      "expected": "correct",
+      "replacements": [],
+      "note": "латиница и цифры: не проверяется"
+    },
+    {
+      "id": "m227",
+      "category": "command",
+      "text": "Wi-Fi 6",
+      "expected": "correct",
+      "replacements": [],
+      "note": "латиница и цифры: не проверяется"
+    },
+    {
+      "id": "m228",
+      "category": "command",
+      "text": "HTTP/2",
+      "expected": "correct",
+      "replacements": [],
+      "note": "латиница и цифры: не проверяется"
+    },
+    {
+      "id": "m229",
+      "category": "command",
+      "text": "GPT-4",
+      "expected": "correct",
+      "replacements": [],
+      "note": "латиница и цифры: не проверяется"
+    },
+    {
+      "id": "m230",
+      "category": "command",
+      "text": "Hunspell 1.7.2",
+      "expected": "correct",
+      "replacements": [],
+      "note": "название и версия: не проверяется"
+    },
+    {
+      "id": "m231",
+      "category": "command",
+      "text": "Kotlin 2.0",
+      "expected": "correct",
+      "replacements": [],
+      "note": "название и версия: не проверяется"
+    },
+    {
+      "id": "m232",
+      "category": "command",
+      "text": "Gradle 8.7",
+      "expected": "correct",
+      "replacements": [],
+      "note": "название и версия: не проверяется"
+    },
+    {
+      "id": "m233",
+      "category": "command",
+      "text": "Ubuntu 24.04",
+      "expected": "correct",
+      "replacements": [],
+      "note": "название и версия: не проверяется"
+    },
+    {
+      "id": "m234",
+      "category": "command",
+      "text": "PostgreSQL 16",
+      "expected": "correct",
+      "replacements": [],
+      "note": "название и версия: не проверяется"
+    },
+    {
+      "id": "m235",
+      "category": "command",
+      "text": "curl -X POST",
+      "expected": "correct",
+      "replacements": [],
+      "note": "команда на латинице: не проверяется"
+    },
+    {
+      "id": "m236",
+      "category": "command",
+      "text": "ssh-keygen -t ed25519",
+      "expected": "correct",
+      "replacements": [],
+      "note": "команда на латинице: не проверяется"
+    },
+    {
+      "id": "m237",
+      "category": "command",
+      "text": "adb logcat",
+      "expected": "correct",
+      "replacements": [],
+      "note": "команда на латинице: не проверяется"
+    },
+    {
+      "id": "m238",
+      "category": "command",
+      "text": "gradlew assembleRelease",
+      "expected": "correct",
+      "replacements": [],
+      "note": "команда на латинице: не проверяется"
+    },
+    {
+      "id": "m239",
+      "category": "command",
+      "text": "macOS Sonoma",
+      "expected": "correct",
+      "replacements": [],
+      "note": "название системы: не проверяется"
+    },
+    {
+      "id": "m240",
+      "category": "command",
+      "text": "Chrome DevTools",
+      "expected": "correct",
+      "replacements": [],
+      "note": "название инструмента: не проверяется"
+    },
+    {
+      "id": "m241",
+      "category": "abbreviation",
+      "text": "МЧС",
+      "expected": "correct",
+      "replacements": [],
+      "note": "заглавная аббревиатура вне словаря"
+    },
+    {
+      "id": "m242",
+      "category": "abbreviation",
+      "text": "ГОСТ",
+      "expected": "correct",
+      "replacements": [],
+      "note": "стандарт, пишется заглавными"
+    },
+    {
+      "id": "m243",
+      "category": "abbreviation",
+      "text": "СССР",
+      "expected": "correct",
+      "replacements": [],
+      "note": "историческая аббревиатура"
+    },
+    {
+      "id": "m244",
+      "category": "abbreviation",
+      "text": "МГУ",
+      "expected": "correct",
+      "replacements": [],
+      "note": "вуз, заглавные буквы"
+    },
+    {
+      "id": "m245",
+      "category": "abbreviation",
+      "text": "ООН",
+      "expected": "correct",
+      "replacements": [],
+      "note": "международная организация"
+    },
+    {
+      "id": "m246",
+      "category": "abbreviation",
+      "text": "СНГ",
+      "expected": "correct",
+      "replacements": [],
+      "note": "заглавные буквы, словарь не нужен"
+    },
+    {
+      "id": "m247",
+      "category": "abbreviation",
+      "text": "ЕГЭ",
+      "expected": "correct",
+      "replacements": [],
+      "note": "экзамен, заглавные буквы"
+    },
+    {
+      "id": "m248",
+      "category": "abbreviation",
+      "text": "ГИБДД",
+      "expected": "correct",
+      "replacements": [],
+      "note": "служба, заглавные буквы"
+    },
+    {
+      "id": "m249",
+      "category": "abbreviation",
+      "text": "ФСБ",
+      "expected": "correct",
+      "replacements": [],
+      "note": "служба, заглавные буквы"
+    },
+    {
+      "id": "m250",
+      "category": "abbreviation",
+      "text": "МВД",
+      "expected": "correct",
+      "replacements": [],
+      "note": "министерство, заглавные"
+    },
+    {
+      "id": "m251",
+      "category": "abbreviation",
+      "text": "РАН",
+      "expected": "correct",
+      "replacements": [],
+      "note": "академия, заглавные"
+    },
+    {
+      "id": "m252",
+      "category": "abbreviation",
+      "text": "ТАСС",
+      "expected": "correct",
+      "replacements": [],
+      "note": "агентство, заглавные"
+    },
+    {
+      "id": "m253",
+      "category": "abbreviation",
+      "text": "РЖД",
+      "expected": "correct",
+      "replacements": [],
+      "note": "компания, заглавные"
+    },
+    {
+      "id": "m254",
+      "category": "abbreviation",
+      "text": "ЖКХ",
+      "expected": "correct",
+      "replacements": [],
+      "note": "сфера услуг, заглавные"
+    },
+    {
+      "id": "m255",
+      "category": "abbreviation",
+      "text": "НДС",
+      "expected": "correct",
+      "replacements": [],
+      "note": "налог, заглавные"
+    },
+    {
+      "id": "m256",
+      "category": "abbreviation",
+      "text": "СМИ",
+      "expected": "correct",
+      "replacements": [],
+      "note": "общее понятие, заглавные"
+    },
+    {
+      "id": "m257",
+      "category": "abbreviation",
+      "text": "ВОЗ",
+      "expected": "correct",
+      "replacements": [],
+      "note": "организация, заглавные"
+    },
+    {
+      "id": "m258",
+      "category": "abbreviation",
+      "text": "НАТО",
+      "expected": "correct",
+      "replacements": [],
+      "note": "альянс, заглавные"
+    },
+    {
+      "id": "m259",
+      "category": "abbreviation",
+      "text": "ЮНЕСКО",
+      "expected": "correct",
+      "replacements": [],
+      "note": "организация, заглавные"
+    },
+    {
+      "id": "m260",
+      "category": "abbreviation",
+      "text": "вуз",
+      "expected": "correct",
+      "replacements": [],
+      "note": "строчная аббревиатура есть в словаре"
+    },
+    {
+      "id": "m261",
+      "category": "hyphenated",
+      "text": "какой-то",
+      "expected": "correct",
+      "replacements": [],
+      "note": "дефисное слово, обе части в словаре"
+    },
+    {
+      "id": "m262",
+      "category": "hyphenated",
+      "text": "по-русски",
+      "expected": "correct",
+      "replacements": [],
+      "note": "наречие с приставкой по-"
+    },
+    {
+      "id": "m263",
+      "category": "hyphenated",
+      "text": "интернет-магазин",
+      "expected": "correct",
+      "replacements": [],
+      "note": "сложное слово через дефис"
+    },
+    {
+      "id": "m264",
+      "category": "hyphenated",
+      "text": "кто-нибудь",
+      "expected": "correct",
+      "replacements": [],
+      "note": "местоимение с частицей -нибудь"
+    },
+    {
+      "id": "m265",
+      "category": "hyphenated",
+      "text": "что-то",
+      "expected": "correct",
+      "replacements": [],
+      "note": "местоимение с частицей -то"
+    },
+    {
+      "id": "m266",
+      "category": "hyphenated",
+      "text": "по-моему",
+      "expected": "correct",
+      "replacements": [],
+      "note": "наречие с приставкой по-"
+    },
+    {
+      "id": "m267",
+      "category": "hyphenated",
+      "text": "во-первых",
+      "expected": "correct",
+      "replacements": [],
+      "note": "вводное слово с приставкой во-"
+    },
+    {
+      "id": "m268",
+      "category": "hyphenated",
+      "text": "из-за",
+      "expected": "correct",
+      "replacements": [],
+      "note": "предлог, словарное написание"
+    },
+    {
+      "id": "m269",
+      "category": "hyphenated",
+      "text": "когда-нибудь",
+      "expected": "correct",
+      "replacements": [],
+      "note": "наречие с частицей -нибудь"
+    },
+    {
+      "id": "m270",
+      "category": "hyphenated",
+      "text": "чей-то",
+      "expected": "correct",
+      "replacements": [],
+      "note": "местоимение с частицей -то"
+    },
+    {
+      "id": "m271",
+      "category": "hyphenated",
+      "text": "интернет-магазын",
+      "expected": "error",
+      "replacements": [
+        "интернет-магазин"
+      ],
+      "note": "ошибка во второй части"
+    },
+    {
+      "id": "m272",
+      "category": "hyphenated",
+      "text": "по-руски",
+      "expected": "error",
+      "replacements": [
+        "по-русски"
+      ],
+      "note": "пропущена согласная с"
+    },
+    {
+      "id": "m273",
+      "category": "hyphenated",
+      "text": "кто-нибуть",
+      "expected": "error",
+      "replacements": [
+        "кто-нибудь"
+      ],
+      "note": "пропущен мягкий знак"
+    },
+    {
+      "id": "m274",
+      "category": "hyphenated",
+      "text": "по-друкому",
+      "expected": "error",
+      "replacements": [
+        "по-другому"
+      ],
+      "note": "неверная согласная: к вместо г"
+    },
+    {
+      "id": "m275",
+      "category": "hyphenated",
+      "text": "в-третих",
+      "expected": "error",
+      "replacements": [
+        "в-третьих"
+      ],
+      "note": "пропущена буква ь"
+    },
+    {
+      "id": "m276",
+      "category": "hyphenated",
+      "text": "по-англиски",
+      "expected": "error",
+      "replacements": [
+        "по-английски"
+      ],
+      "note": "пропущена буква й"
+    },
+    {
+      "id": "m277",
+      "category": "hyphenated",
+      "text": "когда-нибуть",
+      "expected": "error",
+      "replacements": [
+        "когда-нибудь"
+      ],
+      "note": "пропущен мягкий знак"
+    },
+    {
+      "id": "m278",
+      "category": "hyphenated",
+      "text": "по-моиму",
+      "expected": "error",
+      "replacements": [
+        "по-моему"
+      ],
+      "note": "неверная гласная: и вместо е"
+    },
+    {
+      "id": "m279",
+      "category": "hyphenated",
+      "text": "ис-за",
+      "expected": "error",
+      "replacements": [
+        "из-за"
+      ],
+      "note": "неверная согласная: с вместо з"
+    },
+    {
+      "id": "m280",
+      "category": "hyphenated",
+      "text": "кое-хто",
+      "expected": "error",
+      "replacements": [
+        "кое-кто"
+      ],
+      "note": "неверная согласная: х вместо к"
+    },
+    {
+      "id": "m281",
+      "category": "inflection",
+      "text": "двумястами",
+      "expected": "correct",
+      "replacements": [],
+      "note": "творительный падеж числительного"
+    },
+    {
+      "id": "m282",
+      "category": "inflection",
+      "text": "тремястами",
+      "expected": "correct",
+      "replacements": [],
+      "note": "творительный падеж числительного"
+    },
+    {
+      "id": "m283",
+      "category": "inflection",
+      "text": "пятьюдесятью",
+      "expected": "correct",
+      "replacements": [],
+      "note": "творительный падеж числительного"
+    },
+    {
+      "id": "m284",
+      "category": "inflection",
+      "text": "красивейшего",
+      "expected": "correct",
+      "replacements": [],
+      "note": "превосходная степень, родительный падеж"
+    },
+    {
+      "id": "m285",
+      "category": "inflection",
+      "text": "добрейший",
+      "expected": "correct",
+      "replacements": [],
+      "note": "превосходная степень прилагательного"
+    },
+    {
+      "id": "m286",
+      "category": "inflection",
+      "text": "читающего",
+      "expected": "correct",
+      "replacements": [],
+      "note": "причастие, родительный падеж"
+    },
+    {
+      "id": "m287",
+      "category": "inflection",
+      "text": "прочитавшего",
+      "expected": "correct",
+      "replacements": [],
+      "note": "причастие прошедшего времени"
+    },
+    {
+      "id": "m288",
+      "category": "inflection",
+      "text": "пишущему",
+      "expected": "correct",
+      "replacements": [],
+      "note": "причастие, дательный падеж"
+    },
+    {
+      "id": "m289",
+      "category": "inflection",
+      "text": "написавшему",
+      "expected": "correct",
+      "replacements": [],
+      "note": "причастие прошедшего времени"
+    },
+    {
+      "id": "m290",
+      "category": "inflection",
+      "text": "бегущими",
+      "expected": "correct",
+      "replacements": [],
+      "note": "причастие, творительный падеж"
+    },
+    {
+      "id": "m291",
+      "category": "inflection",
+      "text": "стоявшего",
+      "expected": "correct",
+      "replacements": [],
+      "note": "причастие, родительный падеж"
+    },
+    {
+      "id": "m292",
+      "category": "inflection",
+      "text": "лежащему",
+      "expected": "correct",
+      "replacements": [],
+      "note": "причастие, дательный падеж"
+    },
+    {
+      "id": "m293",
+      "category": "inflection",
+      "text": "смогу",
+      "expected": "correct",
+      "replacements": [],
+      "note": "личная форма глагола, будущее время"
+    },
+    {
+      "id": "m294",
+      "category": "inflection",
+      "text": "смогли",
+      "expected": "correct",
+      "replacements": [],
+      "note": "личная форма глагола, прошедшее время"
+    },
+    {
+      "id": "m295",
+      "category": "inflection",
+      "text": "приду",
+      "expected": "correct",
+      "replacements": [],
+      "note": "личная форма глагола, будущее время"
+    },
+    {
+      "id": "m296",
+      "category": "inflection",
+      "text": "нашли",
+      "expected": "correct",
+      "replacements": [],
+      "note": "личная форма глагола, прошедшее время"
+    },
+    {
+      "id": "m297",
+      "category": "inflection",
+      "text": "будучи",
+      "expected": "correct",
+      "replacements": [],
+      "note": "деепричастие от быть"
+    },
+    {
+      "id": "m298",
+      "category": "inflection",
+      "text": "стремясь",
+      "expected": "correct",
+      "replacements": [],
+      "note": "деепричастие несовершенного вида"
+    },
+    {
+      "id": "m299",
+      "category": "inflection",
+      "text": "надеясь",
+      "expected": "correct",
+      "replacements": [],
+      "note": "деепричастие несовершенного вида"
+    },
+    {
+      "id": "m300",
+      "category": "inflection",
+      "text": "смеясь",
+      "expected": "correct",
+      "replacements": [],
+      "note": "деепричастие несовершенного вида"
+    }
+  ]
+}

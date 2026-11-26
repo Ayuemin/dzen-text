@@ -221,6 +221,33 @@ function copyPublishPlan(mode) {
 
 // Предпросмотр экспорта: заголовок отдельно, тело отдельно, преобразования
 // списком. Это то, что уйдёт в Дзен, а не исходный Markdown.
+function renderPublishSheet() {
+  const box = document.getElementById('publishPlanBody');
+  if (box) box.innerHTML = publishPlanHtml();
+}
+
+function openPublishSheet() {
+  renderPublishSheet();
+  const backdrop = document.getElementById('publishBackdrop');
+  if (backdrop) backdrop.classList.add('open');
+  const sheet = backdrop && backdrop.querySelector('.publishSheet');
+  if (sheet) {
+    const close = sheet.querySelector('.sheetClose');
+    if (close && typeof close.focus === 'function') close.focus();
+  }
+  if (typeof closeSideDrawer === 'function') closeSideDrawer();
+}
+
+function closePublishSheet() {
+  const backdrop = document.getElementById('publishBackdrop');
+  if (backdrop) backdrop.classList.remove('open');
+  if (typeof handleNativeBack === 'function') { /* закрытие не блокирует Back */ }
+}
+
+function publishBackdropClick(event) {
+  if (event && event.target && event.target.id === 'publishBackdrop') closePublishSheet();
+}
+
 function publishPlanHtml() {
   const plan = publishPlan();
   const esc = publishEscapeHtml;

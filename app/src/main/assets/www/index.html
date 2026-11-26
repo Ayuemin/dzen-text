@@ -21,7 +21,7 @@
   </header>
 
   <div class="workspaceControls" aria-label="Управление рабочей областью">
-    <button class="navFloat" type="button" onclick="openSideDrawer()" aria-label="Открыть панель" title="Панель">
+    <button class="navFloat" type="button" onclick="openSideDrawer()" aria-label="Библиотека и меню" title="Библиотека">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18 9 12l6-6"/></svg>
     </button>
     <button class="saveStatus" id="saveStatus" type="button" onclick="retryArticleAction()" aria-live="polite" aria-label="Статус сохранения">Сохранено</button>
@@ -46,6 +46,7 @@
       <input id="fileInput" class="fileInput" type="file" accept=".txt,.md,.markdown,.html,.htm,text/plain,text/markdown,text/html">
       <input id="synonymFileInput" class="fileInput" type="file" accept=".json,.txt,application/json,text/plain">
       <input id="spellDictFileInput" class="fileInput" type="file" accept=".json,.txt,application/json,text/plain" onchange="spellDictFileChosen(event)">
+      <input id="archiveFileInput" class="fileInput" type="file" accept=".json,application/json" onchange="archiveFileChosen(event)">
     </div></section>
     <section class="pane" id="previewPane"><div class="previewWrap"><article id="preview" class="article"></article><pre id="htmlCode" class="htmlCode"></pre></div></section>
     <div id="replacePanel" class="replacePanel" aria-live="polite">
@@ -86,7 +87,7 @@
   <footer class="bottom">
     <button class="bottomBtn iconOnly" id="speakBtn" onclick="toggleSpeak()" aria-label="Озвучить" title="Озвучить"><span id="speakIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4Z"/><path d="M15 9a4 4 0 0 1 0 6M17.5 6.5a8 8 0 0 1 0 11"/></svg></span><span id="speakText" class="srOnly">Озвучить</span></button>
     <div class="stats"><b id="words">0</b> слов · <b id="readTime">0 мин</b> · <b id="chars">0</b> знаков</div>
-    <button class="gear checkAction" id="checkBtn" onclick="runFullCheck()" aria-label="Обновить локальную проверку" title="Обновить локальную проверку"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M4 12h5M4 18h7"/><path d="m14 15 2.5 2.5L21 12"/></svg></button>
+    <button class="gear checkAction" id="checkBtn" onclick="runFullCheck()" aria-label="Проверить текст" title="Проверить текст"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h8M4 12h5M4 18h7"/><path d="m14 15 2.5 2.5L21 12"/></svg><span class="checkLabel">Проверить текст</span></button>
     <button class="analysisDot" id="analysisDot" onclick="openAnalysis()" aria-label="Редакторский анализ"><span></span></button>
     <button class="gear" onclick="openSettings()" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.08A1.7 1.7 0 0 0 8.97 19.4a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.6 15 1.7 1.7 0 0 0 3.04 14H3v-4h.04A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 8.97 4.6 1.7 1.7 0 0 0 10 3.04V3h4v.04a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.4 9c.23.63.83 1.04 1.5 1.04H21v4h-.1c-.67 0-1.27.41-1.5 1.04Z"/></svg></button>
   </footer>
@@ -109,7 +110,7 @@
         <button type="button" id="drawerViewToggle" onclick="toggleEditorPreview()">Предпросмотр</button>
         <button type="button" onclick="drawerCheck()">Проверить локально</button>
         <button type="button" id="drawerSpeakBtn" onclick="drawerSpeak()">Озвучить</button>
-        <button type="button" onclick="drawerCopyForPublication()">Скопировать для публикации</button>
+        <button type="button" onclick="openPublishSheet()">Перед публикацией</button>
         <button type="button" onclick="saveCurrentArticleToFile()">Сохранить в файл</button>
         <button type="button" onclick="drawerImport()">Импортировать файл</button>
         <button type="button" class="drawerDanger" onclick="drawerClear()">Очистить текущую статью</button>
@@ -292,6 +293,15 @@
     </details>
 
     <details class="settingsGroup">
+      <summary><span>Архив библиотеки</span><small>Перенос и восстановление</small></summary>
+      <div class="settingsGroupBody">
+        <div id="archiveStatus" class="smallNote">Архив библиотеки</div>
+        <div class="smallNote">Архив — это один файл со статьями, версиями, идеями, настройками и личными словарями. Он не шифруется: в файле лежат тексты в открытом виде. Облачная копия Android отключена, поэтому перенос между телефонами делается только этим файлом.</div>
+        <div class="settingActions"><button class="nativeBtn" type="button" onclick="archiveExport()">Сохранить архив</button><button class="nativeBtn" type="button" onclick="archiveImport()">Загрузить архив</button></div>
+      </div>
+    </details>
+
+    <details class="settingsGroup">
       <summary><span>Контроль слов</span><small>Свой список слов и фраз</small></summary>
       <div class="settingsGroupBody">
         <div class="switchRow"><span>Проверять риск-слова</span><input id="riskCheck" class="switch" type="checkbox" onchange="applySettings()"></div>
@@ -334,6 +344,20 @@
   </div>
 </div>
 
+<div class="sheetBackdrop" id="publishBackdrop" onclick="publishBackdropClick(event)">
+  <div class="sheet publishSheet">
+    <div class="handle"></div>
+    <div class="sheetHeader"><h2>Перед публикацией</h2><button class="sheetClose" type="button" onclick="closePublishSheet()" aria-label="Закрыть подготовку к публикации">×</button></div>
+    <div id="publishPlanBody" class="publishPlanBody"></div>
+    <div class="publishActions">
+      <button class="nativeBtn" type="button" onclick="copyPublishPlan('title')">Скопировать заголовок</button>
+      <button class="nativeBtn" type="button" onclick="copyPublishPlan('body')">Скопировать текст статьи</button>
+      <button class="nativeBtn" type="button" onclick="copyPublishPlan('all')">Скопировать всё одним текстом</button>
+    </div>
+    <div class="smallNote">«Скопировать всё» — это единый текст, а не два поля Дзена: заголовок включается один раз. Исходная статья и версия не меняются. Текст никуда не отправляется.</div>
+  </div>
+</div>
+
 <div class="sheetBackdrop" id="analysisBackdrop" onclick="analysisBackdropClick(event)"><div class="sheet analysisSheet">
   <div class="handle"></div><div class="sheetHeader"><h2>Редакторский анализ</h2><button id="analysisCollapse" class="sheetClose" type="button" onclick="closeAnalysis()" aria-label="Закрыть анализ">×</button></div>
   <div class="analysisFilters"><button class="analysisFilter active" data-mode="problems" onclick="setAnalysisMode('problems')">Только проблемы</button><button class="analysisFilter" data-mode="all" onclick="setAnalysisMode('all')">Всё</button><button class="analysisFilter" data-mode="dzen" onclick="setAnalysisMode('dzen')">Правила Дзена</button></div>
@@ -363,5 +387,6 @@
 <script src="js/13-spelling.js"></script>
 <script src="js/14-spelling-dictionary.js"></script>
 <script src="js/15-review.js"></script>
+<script src="js/17-archive.js"></script>
 <script src="js/12-bootstrap.js"></script>
 </body></html>

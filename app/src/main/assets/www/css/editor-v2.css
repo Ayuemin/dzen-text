@@ -1246,3 +1246,67 @@ body.drawer-open{overflow:hidden!important}
 body.drawer-open .app{overflow:hidden!important}
 .sideDrawer{overflow-y:auto!important;overscroll-behavior:contain;min-height:0}
 .drawerSpacer{flex:0 0 auto!important;min-height:6px}
+
+
+/* ===== R2: орфография, отчёт по действиям, подготовка публикации ===== */
+
+/* «Проверить текст» — видимая кнопка с надписью, а не только цветная точка. */
+.bottom{grid-template-columns:1fr auto auto!important;gap:6px!important}
+.bottom .gear#checkBtn.checkAction{
+  display:inline-flex!important;pointer-events:auto;align-items:center;gap:5px;
+  min-height:44px;padding:0 12px!important;border-radius:16px!important;
+  background:color-mix(in srgb,var(--accent) 16%,transparent)!important;
+  color:var(--paper-text)!important;font-size:12px!important;line-height:1!important;
+}
+#checkBtn svg{width:16px;height:16px;flex:none}
+#checkBtn .checkLabel{font-size:11.5px;letter-spacing:.01em;white-space:nowrap}
+#checkBtn.running{opacity:.7}
+
+/* Крупные области нажатия для действий в отчёте (>=48dp по высоте). */
+.spellingCard .nativeBtn,.reviewCard .nativeBtn,.publishActions .nativeBtn{
+  min-height:48px;padding:10px 14px!important;font-size:13px!important;
+}
+.spellingCard,.reviewCard{
+  border:1px solid color-mix(in srgb,var(--border) 70%,transparent);
+  border-radius:16px;padding:8px;margin:8px 0;
+}
+.spellingCard .analysisRow,.reviewCard .analysisRow{border:0!important;background:transparent!important}
+.reviewQuote{
+  margin:4px 2px 8px;padding:8px 10px;border-left:3px solid color-mix(in srgb,var(--accent) 55%,transparent);
+  color:var(--paper-muted);font-size:12.5px;line-height:1.45;
+}
+.spellStatusLine{display:block;margin-top:6px}
+
+/* Личный орфографический словарь */
+.spellDictWords{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;max-height:180px;overflow:auto}
+.spellDictWord{
+  display:inline-flex;align-items:center;gap:4px;padding:6px 8px;border-radius:12px;
+  background:color-mix(in srgb,var(--paper-text) 7%,transparent);font-size:12.5px;
+}
+.spellDictRemove{
+  min-width:32px;min-height:32px;border:0;border-radius:10px;background:transparent;
+  color:var(--paper-muted);font-size:16px;line-height:1;
+}
+
+/* Подготовка публикации */
+.publishPlanBody{margin:4px 0 10px}
+.publishField{margin-bottom:10px}
+.publishFieldLabel{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--paper-muted);margin-bottom:3px}
+.publishTitleValue{font-size:16px;font-weight:600;line-height:1.3}
+.publishBodyValue{font-size:13px;line-height:1.5;color:var(--paper-text);white-space:pre-wrap}
+.publishList{margin:4px 0 0 18px;padding:0;font-size:12.5px;line-height:1.5}
+.publishBlocking{color:#b3261e;font-size:12.5px;line-height:1.5;margin:6px 0}
+.publishWarnText{color:color-mix(in srgb,var(--paper-text) 72%,transparent);font-size:12.5px;line-height:1.5}
+.publishActions{display:flex;flex-direction:column;gap:8px;margin:6px 0 10px}
+
+/* Видимый фокус для клавиатуры и TalkBack-навигации. */
+.nativeBtn:focus-visible,.analysisRow:focus-visible,.sheetClose:focus-visible,
+.drawerNav button:focus-visible,#checkBtn:focus-visible,.analysisDot:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--accent) 70%,transparent);
+  outline-offset:2px;
+}
+
+/* Увеличенный системный шрифт не должен обрезать действия отчёта. */
+@media (min-width:1px){
+  .spellingCard .settingActions,.reviewCard .settingActions{flex-wrap:wrap}
+}

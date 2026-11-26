@@ -379,9 +379,9 @@ function createFakeDocuments(initial) {
     createArticle() {
       state.calls.push(['createArticle']);
       const id = 'a_' + (state.files.size + 1) + '_' + Math.random().toString(36).slice(2, 8);
-      put(id, '');
+      const revision = put(id, '');
       state.activeId = id;
-      return JSON.stringify({ status: 'ok', documentId: id });
+      return JSON.stringify({ status: 'ok', documentId: id, revision });
     },
     loadArticle(id) {
       state.calls.push(['loadArticle', id]);

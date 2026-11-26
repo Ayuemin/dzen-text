@@ -340,6 +340,62 @@ async function main() {
     app.stop();
   });
 
+  // ---------------------------------------------------------------- ARCHIVE --
+  await check('ARCH-1', 'архив собирает статьи, версии, идеи и слова с контрольными суммами', async () => {
+    const { app, native, spelling } = bootSpell('# Статья\n\nТекст статьи.');
+    native.documents.saveVersion('a1', 'Ручная версия', '# Статья\n\nСтарый текст.');
+    spelling.state.userWords.add('ёлка');
+    app.localStorage.setItem('dzenQuickIdeasV1', JSON.stringify([{ text: 'Идея про VPN' }]));
+    const archive = app.eval('archiveBuild()');
+    eq(archive.format, 'dzen-text-library-archive', 'формат архива');
+    eq(archive.version, 1, 'версия формата');
+    eq(archive.library.articles.length, 1, 'статья в архиве');
+    assert(archive.library.articles[0].versions.length >= 1, 'версии в архиве');
+    eq(archive.library.ideas.length, 1, 'идея в архиве');
+    eq(archive.library.spellingDictionary.length, 1, 'личный словарь в архиве');
+    const json = JSON.stringify(archive);
+    const checked = app.eval(`archiveValidate(${JSON.stringify(json)})`);
+    eq(checked.ok, true, 'собственный архив проходит проверку');
+    app.stop();
+  });
+
+  await check('ARCH-2', 'повреждённый архив не меняет библиотеку', async () => {
+    const { app, native } = bootSpell('# Статья\n\nТекст.');
+    const archive = app.eval('archiveBuild()');
+    archive.library.articles[0].text = 'Подменённый текст';
+    const broken = app.eval(`archiveValidate(${JSON.stringify(JSON.stringify(archive))})`);
+    eq(broken.ok, false, 'несовпадение контрольной суммы замечено');
+    assert(/поврежд/i.test(broken.error), 'ошибка объясняет повреждение: ' + broken.error);
+    const junk = app.eval('archiveValidate("не архив")');
+    eq(junk.ok, false, 'посторонний файл отклонён');
+    eq(native.state.files.size, 1, 'библиотека не изменилась');
+    app.stop();
+  });
+
+  await check('ARCH-3', 'импорт добавляет копии и не перезаписывает существующее', async () => {
+    const { app, native } = bootSpell('# Статья\n\nТекст.');
+    const archive = app.eval('archiveBuild()');
+    const before = native.state.files.get('a1').text;
+    const result = await app.eval(`archiveApply(${JSON.stringify(archive)})`);
+    assert(result.ok, 'импорт не выполнен');
+    eq(result.createdArticles, 1, 'создана копия статьи');
+    eq(native.state.files.size, 2, 'в библиотеке две статьи');
+    eq(native.state.files.get('a1').text, before, 'существующая статья не перезаписана');
+    const info = app.eval(`archivePreflight(${JSON.stringify(archive)})`);
+    eq(info.conflicts.length, 1, 'конфликт по id показан');
+    app.stop();
+  });
+
+  // -------------------------------------------------------------------- PERF --
+  await check('PERF-1', 'очень большой текст не проверяется автоматически на каждое нажатие', async () => {
+    const big = '# Заголовок\n\n' + 'Слово '.repeat(30000);
+    const { app } = bootSpell(big);
+    app.eval('markAnalysisStale();analysisDeferredForSize=true;updateCurrentArticleUi()');
+    const label = app.eval('analysisStateLabel()');
+    assert(/большой текст/i.test(label), 'состояние подсказывает ручную проверку: ' + label);
+    app.stop();
+  });
+
   // ------------------------------------------------------------------ report --
   const width = results.reduce((max, row) => Math.max(max, row[0].length), 0);
   for (const [id, status, title, error] of results) {

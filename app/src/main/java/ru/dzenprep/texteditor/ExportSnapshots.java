@@ -21,6 +21,7 @@ public final class ExportSnapshots {
     public static final String KIND_ARTICLE = "article";
     public static final String KIND_REPORT = "report";
     public static final String KIND_SPELL_DICT = "spell_dict";
+    public static final String KIND_ARCHIVE = "archive";
 
     public static final String ACTION_WRITE = "write";
     public static final String ACTION_CANCEL = "cancel";

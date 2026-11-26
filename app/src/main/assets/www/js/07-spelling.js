@@ -1,4 +1,5 @@
 function runFullCheck(){
+ if(typeof analysisDeferredForSize!=='undefined')analysisDeferredForSize=false;
  const src=editor.value||'';
  if(!src.trim()){toast('Нет текста для проверки');return}
  editor.blur();
