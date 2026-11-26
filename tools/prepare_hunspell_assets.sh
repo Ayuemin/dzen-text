@@ -57,6 +57,25 @@ verify "$ASSETS/ru_RU.aff" "$AFF_SHA256"
 verify "$ASSETS/ru_RU.dic" "$DIC_SHA256"
 verify "$ASSETS/README_ru_RU.txt" "$README_SHA256"
 
+# Лексикон «ё»: словарь LibreOffice принимает формы с «е» наравне с «ё», поэтому
+# строгий режим проверяется отдельным списком слов с «ё», собранным из того же
+# закреплённого .dic. Файл генерируется детерминированно.
+python3 - "$ASSETS/ru_RU.dic" "$ASSETS/yo-lexicon.txt" <<'PY'
+import sys
+source, target = sys.argv[1], sys.argv[2]
+words = set()
+with open(source, encoding="utf-8", errors="replace") as handle:
+    for index, line in enumerate(handle):
+        if index == 0:
+            continue
+        word = line.strip().split("/", 1)[0].strip().lower()
+        if word and "ё" in word:
+            words.add(word)
+with open(target, "w", encoding="utf-8") as handle:
+    handle.write("\n".join(sorted(words)) + "\n")
+print(f"yo-lexicon: {len(words)} words")
+PY
+
 cp "$ASSETS/README_ru_RU.txt" "$LICENSES/LibreOffice-ru_RU-README.txt"
 printf 'hunspell=%s\ndictionary=%s\naff_sha256=%s\ndic_sha256=%s\n' \
   "$HUNSPELL_COMMIT" "$DICT_COMMIT" "$AFF_SHA256" "$DIC_SHA256" > "$ASSETS/PROVENANCE.txt"

@@ -27,9 +27,13 @@ if [ ! -f "$VENDOR/hunvisapi.h" ]; then
   exit 1
 fi
 
-mkdir -p "$(dirname "$OUT")"
+# hunspell.cxx включает config.h, который обычно генерирует autotools.
+# Для CLI достаточно пустого файла: все HAVE_* проверяются через #ifdef.
+mkdir -p "$TMP/gen" "$(dirname "$OUT")"
+printf '/* generated for the corpus build; no autotools detection */\n' > "$TMP/gen/config.h"
+
 g++ -std=c++11 -O2 -DHUNSPELL_STATIC -DBUILDING_LIBHUNSPELL \
-  -I"$VENDOR" -I"$TMP/src/src/hunspell" \
+  -I"$TMP/gen" -I"$VENDOR" -I"$TMP/src/src/hunspell" \
   -o "$OUT" \
   "$TMP/src/src/tools/hunspell.cxx" \
   "$TMP/src/src/hunspell/affentry.cxx" \

@@ -16,6 +16,7 @@ app/src/main/assets/hunspell/*.aff
 app/src/main/assets/hunspell/*.dic
 app/src/main/assets/hunspell/README_ru_RU.txt
 app/src/main/assets/hunspell/PROVENANCE.txt
+app/src/main/assets/hunspell/yo-lexicon.txt
 app/src/main/assets/licenses/hunspell-MPL-1.1.txt
 app/src/main/assets/licenses/LibreOffice-ru_RU-README.txt
 .DS_Store

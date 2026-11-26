@@ -48,6 +48,7 @@ final class HunspellSpellingBridge implements AutoCloseable {
     private volatile String error = "";
     private volatile long initMillis = 0L;
     private volatile boolean closed = false;
+    private volatile String yoLexiconJson;
 
     HunspellSpellingBridge(Context context, WebView web) {
         this.context = context.getApplicationContext();
@@ -131,6 +132,33 @@ final class HunspellSpellingBridge implements AutoCloseable {
         restartEngine();
         notifyUserWordsChanged();
         return true;
+    }
+
+    /**
+     * Лексикон слов с «ё», собранный из закреплённого .dic при подготовке
+     * ресурсов. Нужен строгому режиму: сам Hunspell принимает формы с «е»
+     * наравне с «ё» и не может их различить.
+     */
+    @JavascriptInterface
+    public String yoLexicon() {
+        if (yoLexiconJson != null) return yoLexiconJson;
+        synchronized (this) {
+            if (yoLexiconJson != null) return yoLexiconJson;
+            JSONArray out = new JSONArray();
+            try (java.io.InputStream in = context.getAssets().open("hunspell/yo-lexicon.txt");
+                 java.io.BufferedReader reader = new java.io.BufferedReader(
+                         new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    String word = line.trim();
+                    if (!word.isEmpty()) out.put(word);
+                }
+            } catch (Throwable ignored) {
+                // Без лексикона строгий режим просто не даёт замечаний.
+            }
+            yoLexiconJson = out.toString();
+            return yoLexiconJson;
+        }
     }
 
     @JavascriptInterface

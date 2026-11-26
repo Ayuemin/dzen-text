@@ -47,6 +47,7 @@ function createFakeSpelling(options) {
     addUserWord(word) { state.userWords.add(String(word)); return true; },
     removeUserWord(word) { state.userWords.delete(String(word)); return true; },
     userWords() { return JSON.stringify(Array.from(state.userWords)); },
+    yoLexicon() { return JSON.stringify(['лёс', 'ёлка', 'пошёл', 'ещё']); },
     clearUserWords() { state.userWords.clear(); return true; },
   };
   return { bridge, state };
@@ -220,19 +221,18 @@ async function main() {
     app.stop();
   });
 
-  await check('SPELL-10', 'обычный режим не считает «е» вместо «ё» ошибкой', async () => {
+  await check('SPELL-10', 'обычный режим не трогает «е», строгий рекомендует «ё» по лексикону', async () => {
     const { app, spelling } = bootSpell('Мы пошли в лес.');
     analyze(app);
-    deliverBatch(app, spelling, [{ word: 'лес', suggestions: [] }]);
-    deliverSuggestions(app, spelling, [{ word: 'лес', suggestions: ['лёс'] }]);
-    eq(spellingIssues(app).length, 0, 'в обычном режиме замечание снято');
+    deliverBatch(app, spelling, []);
+    eq(spellingIssues(app).length, 0, 'в обычном режиме замечаний нет');
     app.eval("settings.spellYoMode='strict';analyzeText()");
-    deliverBatch(app, spelling, [{ word: 'лес', suggestions: [] }]);
-    deliverSuggestions(app, spelling, [{ word: 'лес', suggestions: ['лёс'] }]);
+    deliverBatch(app, spelling, []);
     const issues = spellingIssues(app);
-    eq(issues.length, 1, 'строгий режим показывает рекомендацию');
+    eq(issues.length, 1, 'строгий режим показывает рекомендацию: ' + JSON.stringify(issues.map(i => i.word)));
     eq(issues[0].ruleId, 'spelling.yo', 'правило «ё» отдельное');
     eq(issues[0].kind, 'recommendation', 'это рекомендация, а не ошибка');
+    eq(issues[0].suggestions[0], 'лёс', 'предложена форма с «ё»');
     app.stop();
   });
 

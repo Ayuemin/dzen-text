@@ -67,6 +67,76 @@ function spellYoMode() {
   return settings && settings.spellYoMode === 'strict' ? 'strict' : 'normal';
 }
 
+// Словарь LibreOffice принимает формы с «е» наравне с «ё», поэтому Hunspell не
+// может отличить «лес» от «лёс». Строгий режим сравнивает слово с отдельным
+// лексиконом слов с «ё», собранным из того же закреплённого .dic.
+let spellYoSet = null;
+
+function spellYoLexicon() {
+  if (spellYoSet) return spellYoSet;
+  const bridge = spellBridge();
+  if (!bridge || typeof bridge.yoLexicon !== 'function') { spellYoSet = new Set(); return spellYoSet; }
+  try {
+    const list = JSON.parse(bridge.yoLexicon() || '[]');
+    spellYoSet = new Set(Array.isArray(list) ? list.map(String) : []);
+  } catch (e) {
+    spellYoSet = new Set();
+  }
+  return spellYoSet;
+}
+
+// Варианты записи через «ё»: заменяем каждое «е» отдельно и все сразу.
+// Больше четырёх «е» в слове не разворачиваем — это не наш случай.
+function spellYoVariants(word) {
+  const text = String(word || '');
+  const positions = [];
+  for (let i = 0; i < text.length; i++) if (text[i] === 'е') positions.push(i);
+  if (!positions.length || positions.length > 4) return [];
+  const out = [];
+  const total = 1 << positions.length;
+  for (let mask = 1; mask < total; mask++) {
+    let variant = '';
+    for (let i = 0; i < text.length; i++) {
+      const slot = positions.indexOf(i);
+      variant += (slot >= 0 && (mask & (1 << slot))) ? 'ё' : text[i];
+    }
+    out.push(variant);
+  }
+  return out;
+}
+
+function spellYoRecommendation(token) {
+  const variants = spellYoVariants(token.text);
+  if (!variants.length) return null;
+  const lexicon = spellYoLexicon();
+  if (!lexicon.size) return null;
+  const match = variants.find(v => lexicon.has(v.toLocaleLowerCase('ru-RU')));
+  if (!match) return null;
+  return {
+    type: 'spelling',
+    category: 'spelling',
+    kind: 'recommendation',
+    severity: 'info',
+    confidence: 0.55,
+    ruleId: 'spelling.yo',
+    title: 'Возможна «ё»: «' + token.text + '»',
+    detail: 'В словаре есть форма «' + match + '». Это рекомендация, а не обязательная замена.',
+    start: token.start,
+    end: token.end,
+    fragment: String(token.text),
+    word: String(token.text),
+    expected: String(token.text),
+    suggestions: [match],
+    fixes: [{ label: match, replacement: match }],
+    documentId: '',
+    revision: '',
+    textHash: '',
+    settingsVersion: '',
+    rulesVersion: '',
+    moduleVersion: SPELL_MODULE_VERSION,
+  };
+}
+
 function spellTokensFor(src) {
   const text = String(src == null ? '' : src);
   const model = docModel(text);
@@ -230,6 +300,24 @@ function spellHandleBatch(requestId, payload) {
     issues.push(spellCreateIssue(token, entry, request.snapshot));
     shown++;
   }
+  // Строгий режим: слова, которые словарь принял, но в словаре есть форма с «ё».
+  if (spellYoMode() === 'strict') {
+    for (const token of request.tokens) {
+      if (misspelled.has(String(token.text))) continue;
+      if (!/е/.test(token.text)) continue;
+      if (spellSkipped.has(spellOccurrenceKey(request.snapshot, token.start, token.end, token.text))) continue;
+      const recommendation = spellYoRecommendation(token);
+      if (!recommendation) continue;
+      recommendation.documentId = String(request.snapshot.documentId || '');
+      recommendation.revision = String(request.snapshot.revision || '');
+      recommendation.textHash = String(request.snapshot.textHash || '');
+      recommendation.settingsVersion = String(request.snapshot.settingsVersion || '');
+      recommendation.rulesVersion = String(request.snapshot.rulesVersion || '');
+      if (shown >= SPELL_MAX_VISIBLE) { hidden++; continue; }
+      issues.push(recommendation);
+      shown++;
+    }
+  }
   if (hidden) currentAnalysis.issueOverflow = { ...(currentAnalysis.issueOverflow || {}), spelling: hidden };
   else if (currentAnalysis.issueOverflow) { delete currentAnalysis.issueOverflow.spelling; }
   spellDiagnostics = {
@@ -296,26 +384,8 @@ function spellHandleSuggestions(requestId, payload) {
         issue.fixes = list.map(x => ({ label: x, replacement: x }));
         issue.detail = 'Варианты: ' + list.join(', ');
       }
-      // Обычный режим: замечание снимается, если словарь отвергает форму с «е»,
-      // но предлагает ту же форму с «ё». Это не ошибка автора.
-      if (spellYoMode() === 'normal' && /е/.test(issue.word) && list && list.length) {
-        const normalized = spellNormalize(issue.word);
-        const yoVariant = list.find(x => spellNormalize(x) === normalized && /ё/.test(String(x)));
-        if (yoVariant) { issues.splice(i, 1); suppressed++; continue; }
-      }
-      if (spellYoMode() === 'strict' && /е/.test(issue.word) && list && list.length) {
-        const normalized = spellNormalize(issue.word);
-        const yoVariant = list.find(x => spellNormalize(x) === normalized && /ё/.test(String(x)));
-        if (yoVariant) {
-          issue.ruleId = 'spelling.yo';
-          issue.kind = 'recommendation';
-          issue.severity = 'info';
-          issue.title = spellIssueTitle({ text: issue.word }, 'spelling.yo');
-          issue.detail = 'В строгом режиме словарь предлагает «' + yoVariant + '». Это не обязательная автозамена.';
-          issue.fixes = [{ label: yoVariant, replacement: yoVariant }];
-          issue.suggestions = [yoVariant].concat(list.filter(x => x !== yoVariant)).slice(0, SPELL_MAX_SUGGESTIONS);
-        }
-      }
+      // Различие «е»/«ё» проверяется отдельно (spellYoRecommendation): сам
+      // словарь принимает обе формы и подсказку с «ё» не даёт.
     }
     if (suppressed) spellDiagnostics = { ...spellDiagnostics, issues: Math.max(0, spellDiagnostics.issues - suppressed), suppressedYo: (spellDiagnostics.suppressedYo || 0) + suppressed };
   }
