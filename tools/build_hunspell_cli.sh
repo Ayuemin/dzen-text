@@ -46,6 +46,7 @@ g++ -std=c++11 -O2 -DHUNSPELL_STATIC -DBUILDING_LIBHUNSPELL -DVERSION=\"1.7.2\" 
   "$TMP/src/src/hunspell/hunzip.cxx" \
   "$TMP/src/src/hunspell/phonet.cxx" \
   "$TMP/src/src/hunspell/replist.cxx" \
-  "$TMP/src/src/hunspell/suggestmgr.cxx"
+  "$TMP/src/src/hunspell/suggestmgr.cxx" \
+  "$TMP"/src/src/parsers/*.cxx
 
 echo "Hunspell CLI собран: $OUT"
